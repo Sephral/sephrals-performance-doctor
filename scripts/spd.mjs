@@ -181,14 +181,19 @@ function onGetSceneControlButtons(controls) {
  * @param {object[]} entries
  */
 function onSceneContext(app, entries) {
+  // Both key sets: 13 reads name/condition/callback, 14 label/visible/onClick (the old keys warn there, removal in 16)
+  const open = li => {
+    const id = li?.dataset?.entryId ?? li?.dataset?.documentId ?? li?.[0]?.dataset?.entryId;
+    openDoctor({tab: "scene", sceneId: id ?? null});
+  };
   entries.push({
     name: "SPD.Context.check",
+    label: "SPD.Context.check",
     icon: '<i class="fa-solid fa-stethoscope"></i>',
     condition: () => game.user.isGM,
-    callback: li => {
-      const id = li?.dataset?.entryId ?? li?.dataset?.documentId ?? li?.[0]?.dataset?.entryId;
-      openDoctor({tab: "scene", sceneId: id ?? null});
-    }
+    visible: () => game.user.isGM,
+    callback: open,
+    onClick: (_event, li) => open(li)
   });
 }
 

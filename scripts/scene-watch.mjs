@@ -19,7 +19,7 @@ export function registerSceneWatch() {
   if ( !game.user.isGM ) return;
   Hooks.on("updateScene", onUpdateScene);
   Hooks.on("createScene", (scene, options, userId) => {
-    if ( isMine(userId) ) checkImages(scene, [scene.background?.src, scene.foreground]);
+    if ( isMine(userId) ) checkImages(scene, sceneImages(scene));
   });
   Hooks.on("updateLevel", (level, changes, options, userId) => {
     if ( !isMine(userId) || !level.parent ) return;
@@ -36,6 +36,20 @@ export function registerSceneWatch() {
 
 function isMine(userId) {
   return (userId === game.user.id) && setting("sceneWarnings");
+}
+
+/**
+ * Background and foreground of a new scene: Foundry 14 keeps them on the first level (Scene#background is a deprecated
+ * getter there, removed in 16), Foundry 13 on the scene.
+ * @param {Scene} scene
+ * @returns {(string|undefined)[]}
+ */
+function sceneImages(scene) {
+  if ( game.release.generation >= 14 ) {
+    const level = scene.initialLevel ?? scene.levels?.contents?.[0];
+    return [level?.background?.src, level?.foreground?.src];
+  }
+  return [scene.background?.src, scene.foreground];
 }
 
 /**
