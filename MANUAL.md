@@ -90,12 +90,17 @@ The gear in the title bar of the doctor opens these settings.
 | Offer help when the game is slow | you | The small window when the frame rate stays very low |
 | Share my numbers with the GM | you | Sends frame rate, delay, speed, graphics chip and load times to the GMs |
 | Note which module registers what | you | Needed for the module measurement, see below. Needs a reload |
+| Show tips (Did you know?) | you (this browser) | The line “Did you know?” at the top of the doctor, see [Tips](#tips) |
 | Alerts for the GM | world | Notifications about slow loads, missing images and serious problems |
 | Slow scene load after | world | Seconds (10 to 120, default 20) |
 | Warn about heavy scenes | world | When the GM activates a scene or adds a very large image |
 | Open the Performance Doctor | | Menu button |
 | Self test | GM | Checks socket, attribution, meter, browser reports, texts and upload right |
 | Save debug file | GM | One file about all of Sephral’s modules for bug reports, see [Debug file](#debug-file) |
+
+## Tips
+
+The top of the doctor shows one short tip about a feature you have not used yet in this world (measuring the next start, testing without the biggest time users, WebP copies of heavy maps, the graphics test and, for the GM, the world check). *Show me* opens the tab and lets the control pulse, the arrow shows the next tip, the cross hides this tip for good, and *No tips* switches the line off. The client setting *Show tips* brings it back. Which tips you have used or hidden is kept in this browser only, nothing is sent. The sample window *Tips* lists all of them.
 
 ## Usage statistics
 

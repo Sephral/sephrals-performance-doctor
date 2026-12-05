@@ -1,5 +1,12 @@
 {
   "SPD": {
+    "Tips": {
+      "startup": "„Nächsten Start messen“ auf dem Reiter „Module“ zeigt, wie lange Foundry beim Laden braucht und was jedes Modul beiträgt.",
+      "loadout": "Nach der Messung kannst du auf dem Reiter „Module“ die größten Zeitfresser testweise ausschalten und mit einem Klick zurückholen.",
+      "webp": "Auf dem Reiter „Szene“ macht der Doktor aus riesigen Karten kleinere WebP-Kopien. Das Original bleibt, wo es ist.",
+      "graphics": "Der Grafiktest auf „Dieser Computer“ zeigt, welche Effekte dich die meisten Bilder pro Sekunde kosten.",
+      "world": "Der Reiter „Welt“ misst, was Spieler beim Beitreten herunterladen, und findet die größten Dokumente."
+    },
     "Title": "Performance-Doktor",
     "Close": "Schließen",
     "Sample": {
@@ -50,7 +57,8 @@
         "optimize": "Rückfrage: Kleinere Kopie machen",
         "optimize-result": "Rückfrage: Kleinere Kopie verwenden",
         "optimize-worse": "Rückfrage: Kopie ist nicht kleiner",
-        "prompt": "Hinweis: Das Spiel ruckelt"
+        "prompt": "Hinweis: Das Spiel ruckelt",
+        "tips": "Tipps: Wusstest du?"
       }
     },
     "LANGUAGE": {

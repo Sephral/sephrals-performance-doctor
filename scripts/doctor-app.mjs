@@ -25,6 +25,7 @@ import {
   askToCheck, diagnoseTable, issueTitle, playerCapabilities, playerMessages, recentLoads, tableRows, tellGM, watchPlayers
 } from "./table.mjs";
 import {sampleBlocked} from "./samples.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
 import {countFeature, markUsed} from "./usage.mjs";
 import {checkWorld, documentOf} from "./world-check.mjs";
 
@@ -207,6 +208,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     this.element.dataset.spdTheme = setting("theme");
     this.#drawSparkline();
     bindCopy(this.element);
+    renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
   }
 
   /** @override */
@@ -895,6 +897,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
       case "startup": {
         armStartupProfile();
         countFeature(MODULE_ID, "startupProfile");
+        tipUsed(MODULE_ID, "startupProfile");
         return confirmReload();
       }
       case "watch": {
@@ -946,6 +949,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
 
   async #runExperiments() {
     countFeature(MODULE_ID, "graphicsTest");
+    tipUsed(MODULE_ID, "graphicsTest");
     this.tab = "pc";
     this.busy.experiments = t("SPD.Experiment.starting");
     this.render();
@@ -977,6 +981,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
 
   async #runWorld() {
     countFeature(MODULE_ID, "worldCheck");
+    tipUsed(MODULE_ID, "worldCheck");
     this.busy.world = true;
     this.render();
     try {
@@ -1029,6 +1034,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
       const done = await optimizeFlow(src, scene);
       if ( done ) {
         countFeature(MODULE_ID, "webpCopy");
+        tipUsed(MODULE_ID, "webpCopy");
         memory.scenes.delete(scene.id);
         this.busy.scene = true;
         this.#runScene(scene, true);
@@ -1077,7 +1083,10 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     if ( !ids.length ) return;
     target.disabled = true;
     try {
-      if ( await testWithout(ids, {before: this.#profileShare}) ) countFeature(MODULE_ID, "loadoutTest");
+      if ( await testWithout(ids, {before: this.#profileShare}) ) {
+        countFeature(MODULE_ID, "loadoutTest");
+        tipUsed(MODULE_ID, "loadoutTest");
+      }
     } finally {
       if ( this.rendered ) this.render();
     }

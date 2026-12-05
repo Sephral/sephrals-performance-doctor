@@ -12,6 +12,7 @@ import {guideContent, optimizeContent, optimizeResultContent, reloadContent} fro
 import {loadoutsHint} from "./loadouts.mjs";
 import {SlowGamePrompt} from "./prompt.mjs";
 import {KINDS, SAMPLE_OWNERS, buildSample} from "./sample-data.mjs";
+import {tipListHtml} from "./tips.mjs";
 import {closeSample, markSample, openSampleHtml, sampleActions, sampleId, sampleText} from "./samples.mjs";
 
 /** Actions of the window that only look: switch a tab, open a guide or a row, close the hint, open the settings. */
@@ -114,6 +115,7 @@ export function sampleWindows() {
     + `<button type="button">${t("SPD.Optimize.use")}</button> <button type="button">${t("SPD.Optimize.cancel")}</button></p>`);
   dialog("optimize-worse", () => t("SPD.Optimize.title"), () => `${optimizeResultContent(madeSizes(false), 1)}<p>`
     + `<button type="button">${t("SPD.Optimize.use")}</button> <button type="button">${t("SPD.Optimize.cancel")}</button></p>`);
+  dialog("tips", () => t("SPD.Sample.entry.tips"), () => tipListHtml(MODULE_ID), 520);
   entries.push({id: "prompt", group: t("SPD.Sample.group.dialogs"), label: label("prompt"), open: openHint});
   for ( const id of GUIDES ) {
     entries.push({id: `guide-${id}`, group: t("SPD.Sample.group.guides"), label: t(`SPD.Guide.${id}.title`),

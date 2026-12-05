@@ -1,5 +1,12 @@
 {
   "SPD": {
+    "Tips": {
+      "startup": "“Measure the next start” on the Modules tab shows how long Foundry takes to load and what each module adds.",
+      "loadout": "After a measurement, the Modules tab lets you switch the biggest time users off for a test and bring them back with one click.",
+      "webp": "On the Scene tab the Doctor makes smaller WebP copies of huge maps. The original stays where it is.",
+      "graphics": "The graphics test on the tab “This computer” shows which effects cost you the most frames per second.",
+      "world": "The World tab measures what players download when they join and finds the largest documents."
+    },
     "Title": "Performance Doctor",
     "Close": "Close",
     "Sample": {
@@ -50,7 +57,8 @@
         "optimize": "Question: make a smaller copy",
         "optimize-result": "Question: use the smaller copy",
         "optimize-worse": "Question: copy is not smaller",
-        "prompt": "Hint: the game is slow"
+        "prompt": "Hint: the game is slow",
+        "tips": "Tips: Did you know?"
       }
     },
     "LANGUAGE": {

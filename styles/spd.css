@@ -862,3 +862,28 @@
 #players .spd-clickable {
   cursor: pointer;
 }
+
+/* The tip "Did you know?" at the top of the window: plain buttons, a little air at the sides */
+.spd .window-content > .sephral-tip {
+  margin: 8px 10px 0;
+}
+
+.spd .window-content .sephral-tip button {
+  min-height: 0;
+  padding: 3px 7px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.spd .window-content .sephral-tip button.sephral-tip-show {
+  font-weight: 700;
+}
+
+.spd .window-content .sephral-tip button:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}

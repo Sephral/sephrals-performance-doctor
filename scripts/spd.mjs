@@ -25,6 +25,7 @@ import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {changeLanguage, registerSettings} from "./settings.mjs";
 import {clientFindings, snapshot} from "./state.mjs";
 import * as table from "./table.mjs";
+import {registerTips} from "./tips.mjs";
 import {registerUsage} from "./usage.mjs";
 import {checkWorld} from "./world-check.mjs";
 
@@ -64,9 +65,42 @@ class SelfTestMenu extends foundry.applications.api.ApplicationV2 {
 /*  Hooks                                       */
 /* -------------------------------------------- */
 
+/**
+ * The "Show me" of a tip: open a tab of the Doctor and let a control pulse.
+ * @param {string} tab
+ * @param {string} selector
+ * @returns {() => Promise<void>}
+ */
+function showOnTab(tab, selector) {
+  return async () => {
+    let app = doctorApp();
+    if ( !app ) app = await openDoctor();
+    if ( !app ) return;
+    app.tab = tab;
+    await app.render();
+    // The tab may redraw once more when its data arrives (the scene check)
+    await new Promise(resolve => setTimeout(resolve, 700));
+    const target = app.element?.querySelector(selector);
+    if ( !target ) return;
+    target.scrollIntoView?.({block: "nearest", behavior: "smooth"});
+    target.classList.remove("sephral-tip-pulse");
+    void target.offsetWidth;
+    target.classList.add("sephral-tip-pulse");
+    setTimeout(() => target.classList.remove("sephral-tip-pulse"), 2600);
+  };
+}
+
 Hooks.once("init", () => {
   markPhase("init");
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  // "Did you know?" tips at the top of the Doctor window, for features that are easy to miss
+  registerTips(MODULE_ID, [
+    {key: "startupProfile", text: "SPD.Tips.startup", show: showOnTab("modules", "[data-task='startup']")},
+    {key: "loadoutTest", text: "SPD.Tips.loadout", player: false, show: showOnTab("modules", "[data-task='profile']")},
+    {key: "webpCopy", text: "SPD.Tips.webp", player: false, show: showOnTab("scene", ".spd-scroll [data-action='optimize'], .spd-tabs [data-tab='scene']")},
+    {key: "graphicsTest", text: "SPD.Tips.graphics", show: showOnTab("pc", "[data-task='experiments']")},
+    {key: "worldCheck", text: "SPD.Tips.world", player: false, show: showOnTab("world", "[data-task='world']")}
+  ]);
   registerSettings({
     language: value => changeLanguage(value, refreshDoctor),
     redraw: refreshDoctor
