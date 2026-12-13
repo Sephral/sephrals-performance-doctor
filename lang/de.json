@@ -3,7 +3,7 @@
     "Tips": {
       "startup": "„Nächsten Start messen“ auf dem Reiter „Module“ zeigt, wie lange Foundry beim Laden braucht und was jedes Modul beiträgt.",
       "loadout": "Nach der Messung kannst du auf dem Reiter „Module“ die größten Zeitfresser testweise ausschalten und mit einem Klick zurückholen.",
-      "webp": "Auf dem Reiter „Szene“ macht der Doktor aus riesigen Karten kleinere WebP-Kopien. Das Original bleibt, wo es ist.",
+      "webp": "Auf dem Reiter „Szene“ macht der Doktor aus PNG- und JPEG-Karten WebP-Kopien, gleich groß oder kleiner. Die Originale bleiben.",
       "graphics": "Der Grafiktest auf „Dieser Computer“ zeigt, welche Effekte dich die meisten Bilder pro Sekunde kosten.",
       "world": "Der Reiter „Welt“ misst, was Spieler beim Beitreten herunterladen, und findet die größten Dokumente."
     },
@@ -54,9 +54,9 @@
         "player-scene": "Spieler: Szene",
         "player-modules": "Spieler: Module",
         "reload": "Rückfrage: Jetzt neu laden",
-        "optimize": "Rückfrage: Kleinere Kopie machen",
-        "optimize-result": "Rückfrage: Kleinere Kopie verwenden",
-        "optimize-worse": "Rückfrage: Kopie ist nicht kleiner",
+        "webp": "Rückfrage: Szene in WebP umwandeln",
+        "webp-one": "Rückfrage: Ein Bild verkleinern",
+        "webp-working": "Rückfrage: Umwandlung in WebP läuft",
         "prompt": "Hinweis: Das Spiel ruckelt",
         "tips": "Tipps: Wusstest du?"
       }
@@ -190,6 +190,8 @@
       "noGM": "Keine SL ist online.",
       "told": "Die SL hat deine Meldung bekommen.",
       "optimize": "Verkleinern",
+      "webp": "In WebP",
+      "webpScene": "Szene in WebP umwandeln",
       "openDocument": "Öffnen", "settings": "Einstellungen"
     },
     "Finding": {
@@ -227,7 +229,7 @@
       "imageHeavy": {"title": "{file} hat {bytes}", "text": "Große Dateien lassen alle warten, wenn die Szene öffnet. Eine WebP-Kopie ist meist um ein Vielfaches kleiner und sieht gleich aus."},
       "videoHeavy": {"title": "Das Video {file} hat {bytes}", "text": "Alle laden Videos herunter und dekodieren sie ständig. Ein kürzeres oder kleineres WebM-Video (bis 1920 Pixel) hilft. Videos kann das Modul nicht umwandeln."},
       "imageLarge": {"title": "{file} ist sehr groß: {width} × {height} Pixel", "text": "Über 8192 Pixeln tun sich viele Grafikchips schwer, über 16384 können die meisten es nicht zeigen. Foundry streckt das Bild über die Szene, eine kleinere Kopie lässt Wände und Tokens an ihrem Platz."},
-      "imagePng": {"title": "{file} ist ein PNG mit {bytes}", "text": "PNG behält jedes Pixel und ist für Karten groß. WebP sieht gleich aus und braucht einen Bruchteil davon."},
+      "sceneWebp": {"title": "{bytes} in Bildern, die noch kein WebP sind", "text": "PNG und JPEG sind für Karten groß. Als WebP sehen sie gleich aus und brauchen meist nur einen Bruchteil davon. Der Doktor macht WebP-Kopien in gleicher Größe oder kleiner, die Originale bleiben."},
       "sceneGpuMemory": {"title": "Die Bilder dieser Szene brauchen {bytes} Grafikspeicher", "text": "Grafikchips mit wenig Speicher werden langsam oder lassen Bilder weg. Kleinere Bilder helfen."},
       "sceneEmbedded": {"title": "Bilder in den Szenendaten: {count}", "text": "Als Text gespeicherte Bilder machen die Weltdaten für alle größer. Speichere sie als Dateien und verwende die Pfade."},
       "crowd": {
@@ -457,6 +459,8 @@
       "unreachable": "Die Größe ließ sich nicht lesen (anderer Server ohne Freigabe).",
       "restore": "Original",
       "restoreHint": "In dieser Szene wieder die Originaldatei verwenden.",
+      "webpHint": "Bilder, die noch kein WebP sind: {count}, zusammen {bytes}",
+      "webpRowHint": "Eine WebP-Kopie machen und in der Szene verwenden. Das Original bleibt.",
       "restored": "Das Original ist zurück.",
       "sounds": "Umgebungsgeräusche: {bytes}, sie laden, wenn ein Token in die Nähe kommt.",
       "loads": "Szenen geladen",
@@ -564,24 +568,44 @@
       "image": "{file} ist groß ({bytes}, {px} Pixel). Die Spieler werden darauf warten. Der Performance-Doktor (Tab Szene) kann eine kleinere Kopie machen.",
       "imageGpu": "{file} ({px} Pixel) ist größer, als der Grafikchip eines Spielers zeigen kann ({max} Pixel). Bei ihm bleibt es womöglich schwarz. Der Performance-Doktor (Tab Szene) kann eine kleinere Kopie machen."
     },
+    "Webp": {
+      "title": "In WebP umwandeln",
+      "intro": "Der Doktor macht WebP-Kopien der Bilder und verwendet sie in der Szene „{scene}“. WebP-Dateien sind meist viel kleiner, die Szene lädt schneller.",
+      "convert": "Umwandeln",
+      "unknownBytes": "Größe unbekannt",
+      "row": {
+        "calculating": "{original}, die Größe als WebP wird berechnet",
+        "later": "{original}, die Größe als WebP zeigt sich beim Umwandeln",
+        "cannot": "{original}, lässt sich nicht umwandeln: {reason}",
+        "notSmaller": "{original}, als WebP nicht kleiner",
+        "sizes": "{original}, als WebP etwa {webp}",
+        "scaled": "{original}, als WebP mit {px} Pixeln etwa {webp}",
+        "working": "wird umgewandelt…",
+        "done": "fertig, jetzt {after}",
+        "kept": "bleibt, als WebP wäre es nicht kleiner",
+        "failed": "geht nicht: {reason}"
+      },
+      "empty": "Hier ist nichts umzuwandeln, die Bilder sind schon WebP. Mit einer kleineren Größe werden sie kleiner.",
+      "total": "Ausgewählt: {count} von {total}, zusammen {before}",
+      "totalWebp": "Ausgewählt: {count} von {total}, zusammen {before}, als WebP etwa {webp}",
+      "keepsOriginal": "Das Original bleibt, wo es ist. „Original“ in der Dateiliste holt es zurück.",
+      "keepsOriginals": "Die Originale bleiben, wo sie sind. „Original“ in der Dateiliste holt eins zurück.",
+      "nothing": "Alle Bilder dieser Szene sind schon WebP.",
+      "done": {
+        "one": "Fertig: {file} ist jetzt WebP, {saved} weniger zum Herunterladen. Geänderte Szenen: {scenes}.",
+        "many": "Fertig: {count} Bilder sind jetzt WebP, {saved} weniger zum Herunterladen. Geänderte Szenen: {scenes}."
+      },
+      "kept": "Unverändert, weil sie als WebP nicht kleiner wären: {files}",
+      "unchanged": "Nichts geändert, als WebP wäre keins der Bilder kleiner."
+    },
     "Optimize": {
-      "title": "Bild verkleinern",
-      "intro": "Der Doktor macht eine WebP-Kopie von {file} und verwendet sie in dieser Szene.",
       "size": "Größe",
       "side": "längste Seite {side} Pixel",
       "keep": "Größe behalten",
       "quality": "Qualität",
       "q": {"high": "hoch (größere Datei)", "normal": "normal", "small": "kleine Datei"},
-      "others": "Auch in den anderen Szenen mit diesem Bild verwenden ({count})",
-      "keepsOriginal": "Das Original bleibt, wo es ist. „Original“ in der Dateiliste holt es zurück.",
-      "make": "Kopie machen",
+      "others": "Auch andere Szenen mit denselben Dateien umstellen ({count})",
       "cancel": "Abbrechen",
-      "working": "Mache eine kleinere Kopie von {file}…",
-      "result": "Original: {before}, {from} Pixel. Kopie: {after}, {to} Pixel.",
-      "notSmaller": "Die Kopie ist nicht kleiner als das Original.",
-      "question": "Die Kopie verwenden? Szenen, die sich ändern: {count}.",
-      "use": "Kopie verwenden",
-      "done": "Fertig: {saved} weniger zum Herunterladen. Szenen mit der Kopie: {count}.",
       "failed": "Die Kopie ließ sich nicht machen: {reason}",
       "error": {
         "animated": "das Bild ist animiert",

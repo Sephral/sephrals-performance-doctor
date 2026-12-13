@@ -161,7 +161,10 @@ test("findings of a heavy scene for the GM", () => {
   assert.equal(by["sceneDownloadPlayer:"].data.slowest, "Mia");
   assert.match(by["imageTooLargeForPlayers:huge.png"].data.players, /Tom \(8192 px\)/);
   assert.equal(by["imageTooLargeForPlayers:wide.webp"].severity, 3);
-  assert.equal(by["imagePng:big.png"].severity, 1);
+  assert.equal(by["sceneWebp:"].severity, 1);
+  assert.equal(by["sceneWebp:"].data.count, 2);
+  assert.equal(by["sceneWebp:"].data.bytes, 52 * MB);
+  assert.equal(by["sceneWebp:"].fixes[0].kind, "webpScene");
   assert.equal(by["videoHeavy:fx.webm"].severity, 3);
   assert.equal(by["videoHeavy:fx.webm"].fixes.length, 0);
   assert.equal(by["crowd.walls:"].severity, 1);
@@ -169,6 +172,7 @@ test("findings of a heavy scene for the GM", () => {
   assert.equal(by["crowd.videos:"].severity, 1);
   assert.ok(!by["token.webp"]);
   assert.equal(by["imageTooLargeForPlayers:huge.png"].fixes[0].kind, "optimize");
+  assert.equal(by["imageTooLargeForPlayers:huge.png"].fixes[0].side, 8192);
 });
 
 test("a light scene has no findings", () => {
@@ -182,4 +186,13 @@ test("which files can get a smaller copy", () => {
   assert.equal(canOptimize(asset("a.webm", 1, 1, 1, ["tile"], {video: true})), false);
   assert.equal(canOptimize(asset("a.webp", 1, 1, 1, ["tile"], {animated: true})), false);
   assert.equal(canOptimize(asset("a.svg", 1, 1, 1, ["tile"], {type: "image/svg+xml"})), false);
+});
+
+test("small images that are not WebP give no scene hint, larger ones do", () => {
+  const ids = assets => diagnoseScene(summarizeScene(assets, {}), {players: []}).map(f => f.id);
+  assert.ok(!ids([asset("a.png", 1 * MB, 1000, 1000, ["tile"], {type: "image/png"})]).includes("sceneWebp"));
+  assert.ok(ids([asset("a.png", 1 * MB, 1000, 1000, ["tile"], {type: "image/png"}),
+    asset("b.jpg", 1.5 * MB, 2000, 2000, ["background"], {type: "image/jpeg"})]).includes("sceneWebp"));
+  assert.ok(!ids([asset("a.avif", 3 * MB, 4000, 4000, ["background"], {type: "image/avif"})]).includes("sceneWebp"));
+  assert.ok(!ids([asset("t.png", 3 * MB, 400, 400, ["token"], {type: "image/png"})]).includes("sceneWebp"));
 });

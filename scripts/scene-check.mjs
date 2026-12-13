@@ -19,7 +19,7 @@ const probes = new Map();
 const PROBE_TTL = 10 * 60 * 1000;
 
 /** Image sizes that need a closer look. */
-export const IMAGE_LIMITS = {bytesWarn: 15 * 1024 * 1024, bytesSerious: 40 * 1024 * 1024, pngWarn: 6 * 1024 * 1024,
+export const IMAGE_LIMITS = {bytesWarn: 15 * 1024 * 1024, bytesSerious: 40 * 1024 * 1024, plainWarn: 2 * 1024 * 1024,
   sideWarn: 8192, sideSerious: 16384};
 
 /* -------------------------------------------- */
@@ -260,13 +260,15 @@ export function diagnoseScene(summary, {players=[]}={}) {
     if ( asset.audio || asset.src.startsWith("data:") ) continue;
     const side = Math.max(asset.width ?? 0, asset.height ?? 0);
     const optimizable = canOptimize(asset);
-    const fixes = optimizable ? [{kind: "optimize", src: asset.src}] : [];
+    const fixes = optimizable ? [{kind: "optimize", src: asset.src, type: asset.type ?? null}] : [];
     const data = {file: fileName(asset.src), src: asset.src, bytes: asset.bytes, width: asset.width, height: asset.height,
       roles: [...asset.roles].join(", ")};
     const tooSmall = players.filter(p => p.maxTexture && side && (side > p.maxTexture));
     if ( tooSmall.length ) {
+      const limit = Math.min(...tooSmall.map(p => p.maxTexture));
       out.push(finding("imageTooLargeForPlayers", "scene", 3,
-        {...data, side, players: tooSmall.map(p => `${p.name} (${p.maxTexture} px)`).join(", ")}, fixes));
+        {...data, side, players: tooSmall.map(p => `${p.name} (${p.maxTexture} px)`).join(", ")},
+        fixes.map(f => ({...f, side: limit}))));
       continue;
     }
     if ( (asset.bytes ?? 0) >= IMAGE_LIMITS.bytesWarn ) {
@@ -276,9 +278,12 @@ export function diagnoseScene(summary, {players=[]}={}) {
     else if ( side > IMAGE_LIMITS.sideWarn ) {
       out.push(finding("imageLarge", "scene", side > IMAGE_LIMITS.sideSerious ? 3 : 2, {...data, side}, fixes));
     }
-    else if ( (asset.type === "image/png") && ((asset.bytes ?? 0) >= IMAGE_LIMITS.pngWarn) ) {
-      out.push(finding("imagePng", "scene", 1, data, fixes));
-    }
+  }
+  // Images that are not WebP yet: one hint for the whole scene, its button converts them all
+  const plain = summary.assets.filter(a => canOptimize(a) && !compactFormat(a));
+  const plainBytes = plain.reduce((s, a) => s + (a.bytes ?? 0), 0);
+  if ( plain.length && (plainBytes >= IMAGE_LIMITS.plainWarn) ) {
+    out.push(finding("sceneWebp", "scene", 1, {count: plain.length, bytes: plainBytes}, [{kind: "webpScene"}]));
   }
   if ( summary.gpuMemory >= 1.5 * 1024 * 1024 * 1024 ) {
     out.push(finding("sceneGpuMemory", "scene", summary.gpuMemory >= 3 * 1024 * 1024 * 1024 ? 3 : 2, {bytes: summary.gpuMemory}));
@@ -312,6 +317,16 @@ export function canOptimize(asset) {
   if ( !["image/png", "image/jpeg", "image/webp", "image/avif", null, undefined].includes(asset.type) ) return false;
   if ( /\.(?:svg|gif|basis|ktx2)(?:[?#]|$)/i.test(asset.src) ) return false;
   return [...asset.roles].some(r => ["background", "foreground", "fog", "tile"].includes(r));
+}
+
+/**
+ * Is an image already in a format that keeps pictures small (WebP or AVIF)?
+ * @param {{src: string, type?: string|null}} asset
+ * @returns {boolean}
+ */
+export function compactFormat(asset) {
+  if ( asset?.type ) return ["image/webp", "image/avif"].includes(asset.type);
+  return /\.(?:webp|avif)(?:[?#]|$)/i.test(String(asset?.src ?? ""));
 }
 
 /* -------------------------------------------- */

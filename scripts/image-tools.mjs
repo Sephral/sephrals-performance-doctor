@@ -180,14 +180,28 @@ export async function storeOptimized(file) {
  * @returns {Promise<number>}   How many places changed
  */
 export async function replaceInScene(scene, from, to) {
+  return replaceAllInScene(scene, new Map([[from, to]]));
+}
+
+/**
+ * Replace several files in a scene at once: one update for the scene or its levels and one for its tiles, so the
+ * canvas draws the scene again only once.
+ * @param {Scene} scene
+ * @param {Map<string, string>} pairs   Old file to new file
+ * @returns {Promise<number>}   How many places changed
+ */
+export async function replaceAllInScene(scene, pairs) {
   let changed = 0;
+  const swap = (update, key, src) => {
+    if ( src && pairs.has(src) ) update[key] = pairs.get(src);
+  };
   if ( hasLevels(scene) ) {
     const updates = [];
     for ( const level of scene.levels ) {
       const update = {_id: level.id};
-      if ( level.background?.src === from ) update["background.src"] = to;
-      if ( level.foreground?.src === from ) update["foreground.src"] = to;
-      if ( level.fog?.src === from ) update["fog.src"] = to;
+      swap(update, "background.src", level.background?.src);
+      swap(update, "foreground.src", level.foreground?.src);
+      swap(update, "fog.src", level.fog?.src);
       if ( Object.keys(update).length > 1 ) updates.push(update);
     }
     if ( updates.length ) {
@@ -197,15 +211,15 @@ export async function replaceInScene(scene, from, to) {
   }
   else {
     const update = {};
-    if ( scene.background?.src === from ) update["background.src"] = to;
-    if ( scene.foreground === from ) update.foreground = to;
-    if ( scene.fog?.overlay === from ) update["fog.overlay"] = to;
+    swap(update, "background.src", scene.background?.src);
+    swap(update, "foreground", scene.foreground);
+    swap(update, "fog.overlay", scene.fog?.overlay);
     if ( Object.keys(update).length ) {
       await scene.update(update);
       changed++;
     }
   }
-  const tiles = scene.tiles.filter(t => t.texture?.src === from).map(t => ({_id: t.id, "texture.src": to}));
+  const tiles = scene.tiles.filter(t => pairs.has(t.texture?.src)).map(t => ({_id: t.id, "texture.src": pairs.get(t.texture.src)}));
   if ( tiles.length ) {
     await scene.updateEmbeddedDocuments("Tile", tiles);
     changed += tiles.length;
@@ -232,16 +246,33 @@ export function scenesUsing(src) {
  * @returns {Promise<number>}   Places changed
  */
 export async function useCopy(scenes, from, to, info={}) {
-  let total = 0;
+  return (await useCopies(scenes, [{from, to, before: info.before, after: info.after}])).places;
+}
+
+/**
+ * Use several copies at once, one update per scene, and remember the originals in each scene.
+ * @param {Scene[]} scenes
+ * @param {{from: string, to: string, before?: number, after?: number}[]} copies
+ * @returns {Promise<{places: number, scenes: number}>}
+ */
+export async function useCopies(scenes, copies) {
+  let places = 0;
+  let count = 0;
   for ( const scene of scenes ) {
-    const changed = await replaceInScene(scene, from, to);
+    const used = new Set(collectAssets(scene).filter(a => [...a.roles].some(r => ["background", "foreground", "fog", "tile"]
+      .includes(r))).map(a => a.src));
+    const mine = copies.filter(c => used.has(c.from));
+    if ( !mine.length ) continue;
+    const changed = await replaceAllInScene(scene, new Map(mine.map(c => [c.from, c.to])));
     if ( !changed ) continue;
-    total += changed;
-    const list = (scene.getFlag(MODULE_ID, "optimized") ?? []).filter(e => e.to !== to);
-    list.push({from, to, at: Date.now(), before: info.before ?? null, after: info.after ?? null});
+    places += changed;
+    count++;
+    const tos = new Set(mine.map(c => c.to));
+    const list = (scene.getFlag(MODULE_ID, "optimized") ?? []).filter(e => !tos.has(e.to));
+    for ( const c of mine ) list.push({from: c.from, to: c.to, at: Date.now(), before: c.before ?? null, after: c.after ?? null});
     await scene.setFlag(MODULE_ID, "optimized", list);
   }
-  return total;
+  return {places, scenes: count};
 }
 
 /**

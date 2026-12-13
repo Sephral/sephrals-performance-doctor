@@ -56,13 +56,13 @@ Below the table: findings for the whole table (all players download slowly, whic
 
 Alerts (setting): the GM is told when a player still loads a scene after the time set (20 seconds by default), how long a slow load took, when images could not be loaded, and once per player when a player has a serious problem with the computer or the line (no hardware acceleration, a very slow game, a very slow connection).
 
-### Scene check and smaller copies
+### Scene check and WebP copies
 
 Pick any scene. Besides the numbers players see, the GM gets the list of files with size, pixels and use, the loading time at 6, 16, 50 and 100 Mbit/s and for the slowest connected player, and the loads of this scene.
 
-Findings: the download of the scene (25 MB and more), single images of 15 MB and more, images longer than 8192 pixels, images too large for the graphics chip of a connected player, PNG maps that would be much smaller as WebP, large videos, the graphics memory, images stored inside the scene data, and crowded scenes (walls, lights, animated lights, tokens, tokens with vision, tiles, videos, drawings, ambient sounds).
+Findings: the download of the scene (25 MB and more), single images of 15 MB and more, images longer than 8192 pixels, images too large for the graphics chip of a connected player, 2 MB and more in PNG or JPEG images that would be much smaller as WebP, large videos, the graphics memory, images stored inside the scene data, and crowded scenes (walls, lights, animated lights, tokens, tokens with vision, tiles, videos, drawings, ambient sounds).
 
-**Make smaller** (backgrounds, foregrounds, fog overlays and tiles): the browser decodes the image, scales it to the longest side chosen (keep, 8192, 6144 or 4096 pixels) and saves it as WebP (quality high, normal or small). The dialog shows original and copy before anything changes. *Use the copy* uploads it into the world's folder (`worlds/<world>/sephrals-performance-doctor/`, on The Forge into the Assets Library) and points the scene at it, optionally also every other scene with this image. Foundry stretches the image over the scene, so walls and tokens stay in place. The original is not deleted (Foundry cannot delete files from the browser). *Original* in the file list brings it back.
+**WebP copies** (backgrounds, foregrounds, fog overlays and tiles): *Convert scene to WebP* (in the scene hint, or above the file list when there is no hint) takes every PNG and JPEG image of the scene, *To WebP* in a row one image, *Make smaller* one WebP image that is too large. The dialog lists the images with a tick each and shows, a moment after it opens, how large each one is as WebP: the browser encodes it once to find out (only images up to 64 megapixels, larger ones show their size when converting). Size: keep the size (the default for converting, WebP allows at most 16383 pixels per side) or a longest side of 8192, 6144 or 4096 pixels (the start for an image larger than 8192 pixels or larger than a connected player's graphics chip). Quality: high, normal or small. *Convert* uploads the copies into the world's folder (`worlds/<world>/sephrals-performance-doctor/`, on The Forge into the Assets Library) and points the scene at them in one update, optionally also every other scene with the same files. A copy that only changes the format and is not smaller is left out, and its row starts unticked. Foundry stretches the image over the scene, so walls and tokens stay in place. The originals are not deleted (Foundry cannot delete files from the browser). *Original* in the file list brings each one back.
 
 When the GM activates a heavy scene or puts a very large image into a scene, a notification says how large it is and how long the slowest player waits (setting).
 
@@ -130,7 +130,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 * The module loads as a **library**, before the system and the other modules. From then on it notes, for every hook callback, canvas ticker listener and repeating timer, which package registered it (from the call stack at that moment). Nothing is wrapped for this, except repeating timers of packages, which get a thin wrapper that only measures during a measurement.
 * The meter adds two small listeners to the canvas ticker (the first and the last of every frame). That gives the frame rate and the script time per frame at no noticeable cost.
 * During a module measurement, hook callbacks get a stopwatch in place of their function, `Hooks.off` with the original function still works, and new callbacks are measured too. Afterwards everything gets its original back. Time a callback spends in callbacks it triggers counts for the inner one.
-* The doctor checks the size of files with HEAD requests and reads the pixel size from the first 128 KB of an image (PNG, JPEG, GIF, WebP, AVIF). It never downloads a whole map for a check.
+* The doctor checks the size of files with HEAD requests and reads the pixel size from the first 128 KB of an image (PNG, JPEG, GIF, WebP, AVIF). It never downloads a whole map for a check. Only the WebP dialog loads the images it lists, to work out their size as WebP.
 * Reports to the GM are small (under 1 KB) and go to the GMs only, every 30 seconds, every 5 seconds while the GM watches live.
 
 ## Limits
@@ -139,7 +139,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 * The graphics chip's own time cannot be measured from a web page. The doctor infers it from slow frames with quick scripts.
 * Long frames with their scripts are reported by Chrome, Edge and the Foundry app, not by Firefox and Safari.
 * Callbacks registered before the module loads (by other library modules that load first) are listed as *Not assigned*.
-* Safari cannot save WebP, so smaller copies need Chrome, Edge or Firefox.
+* Safari cannot save WebP, so WebP copies need Chrome, Edge or Firefox.
 
 ## Storage
 

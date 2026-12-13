@@ -14,7 +14,7 @@ export const FINDING_IDS = ["softwareRenderer", "noWebGL2", "oldBrowser", "noCan
   "fps30", "largeCanvas", "tryChromium", "blocked", "memoryFull", "textureMemory", "latencyHigh", "connectionDrops",
   "slowLine", "saveData", "sceneHeavy", "sceneTooLargeForGpu", "sceneDownload", "sceneDownloadPlayer",
   "imageTooLargeForPlayers", "imageHeavy",
-  "videoHeavy", "imageLarge", "imagePng", "sceneGpuMemory", "sceneEmbedded", "crowd.walls", "crowd.lights",
+  "videoHeavy", "imageLarge", "sceneWebp", "sceneGpuMemory", "sceneEmbedded", "crowd.walls", "crowd.lights",
   "crowd.animatedLights", "crowd.tokens", "crowd.visionTokens", "crowd.tiles", "crowd.videos", "crowd.drawings",
   "crowd.sounds", "moduleHeavy", "moduleSpike", "worldLarge", "chatLarge", "documentLarge", "documentImages",
   "packIndexes", "scenesLarge", "fogLarge", "manyModules", "allSlowDownloads", "allHighLatency", "playerProblem"];

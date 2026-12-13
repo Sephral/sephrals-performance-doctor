@@ -3,7 +3,7 @@
     "Tips": {
       "startup": "“Measure the next start” on the Modules tab shows how long Foundry takes to load and what each module adds.",
       "loadout": "After a measurement, the Modules tab lets you switch the biggest time users off for a test and bring them back with one click.",
-      "webp": "On the Scene tab the Doctor makes smaller WebP copies of huge maps. The original stays where it is.",
+      "webp": "On the Scene tab the Doctor turns PNG and JPEG maps into WebP copies, at the same size or smaller. The originals stay.",
       "graphics": "The graphics test on the tab “This computer” shows which effects cost you the most frames per second.",
       "world": "The World tab measures what players download when they join and finds the largest documents."
     },
@@ -54,9 +54,9 @@
         "player-scene": "Player: scene",
         "player-modules": "Player: modules",
         "reload": "Question: reload now",
-        "optimize": "Question: make a smaller copy",
-        "optimize-result": "Question: use the smaller copy",
-        "optimize-worse": "Question: copy is not smaller",
+        "webp": "Question: convert the scene to WebP",
+        "webp-one": "Question: make one image smaller",
+        "webp-working": "Question: converting to WebP",
         "prompt": "Hint: the game is slow",
         "tips": "Tips: Did you know?"
       }
@@ -190,6 +190,8 @@
       "noGM": "No GM is online.",
       "told": "The GM got your message.",
       "optimize": "Make smaller",
+      "webp": "To WebP",
+      "webpScene": "Convert scene to WebP",
       "openDocument": "Open", "settings": "Settings"
     },
     "Finding": {
@@ -227,7 +229,7 @@
       "imageHeavy": {"title": "{file} is {bytes}", "text": "Large files make everyone wait when the scene opens. A WebP copy is usually several times smaller and looks the same."},
       "videoHeavy": {"title": "The video {file} is {bytes}", "text": "Everyone downloads videos and decodes them all the time. A shorter or smaller WebM video (up to 1920 pixels) helps. The module cannot convert videos."},
       "imageLarge": {"title": "{file} is very large: {width} × {height} pixels", "text": "Above 8192 pixels many graphics chips struggle, above 16384 most cannot show it. Foundry stretches the image over the scene, so a smaller copy keeps walls and tokens in place."},
-      "imagePng": {"title": "{file} is a PNG of {bytes}", "text": "PNG keeps every pixel and is large for maps. WebP looks the same at a fraction of the size."},
+      "sceneWebp": {"title": "{bytes} in images that are not WebP yet", "text": "PNG and JPEG are large for maps. As WebP they look the same and usually need a fraction of the space. The doctor makes WebP copies at the same size or smaller, the originals stay."},
       "sceneGpuMemory": {"title": "The images of this scene need {bytes} of graphics memory", "text": "Graphics chips with little memory slow down or drop images. Smaller images help."},
       "sceneEmbedded": {"title": "Images stored inside the scene data: {count}", "text": "Images saved as text make the world data larger for everyone. Save them as files and use the paths."},
       "crowd": {
@@ -457,6 +459,8 @@
       "unreachable": "The size could not be read (another server without permission).",
       "restore": "Original",
       "restoreHint": "Use the original file again in this scene.",
+      "webpHint": "Images that are not WebP yet: {count}, {bytes} in all",
+      "webpRowHint": "Make a WebP copy and use it in the scene. The original stays.",
       "restored": "The original is back.",
       "sounds": "Ambient sounds: {bytes}, they load when a token comes near.",
       "loads": "Scene loads",
@@ -564,24 +568,44 @@
       "image": "{file} is large ({bytes}, {px} pixels). Players will wait for it. The Performance Doctor (tab Scene) can make a smaller copy.",
       "imageGpu": "{file} ({px} pixels) is larger than the graphics chip of a player can show ({max} pixels). For that player it may stay black. The Performance Doctor (tab Scene) can make a smaller copy."
     },
+    "Webp": {
+      "title": "Convert to WebP",
+      "intro": "The doctor makes WebP copies of the images and uses them in the scene “{scene}”. WebP files are usually much smaller, so the scene loads faster.",
+      "convert": "Convert",
+      "unknownBytes": "size unknown",
+      "row": {
+        "calculating": "{original}, working out the size as WebP",
+        "later": "{original}, the size as WebP shows when converting",
+        "cannot": "{original}, cannot be converted: {reason}",
+        "notSmaller": "{original}, not smaller as WebP",
+        "sizes": "{original}, as WebP about {webp}",
+        "scaled": "{original}, as WebP at {px} pixels about {webp}",
+        "working": "converting…",
+        "done": "done, now {after}",
+        "kept": "stays, as WebP it would not be smaller",
+        "failed": "failed: {reason}"
+      },
+      "empty": "Nothing to convert here, the images are WebP already. A smaller size makes them smaller.",
+      "total": "Picked: {count} of {total}, {before} in all",
+      "totalWebp": "Picked: {count} of {total}, {before} in all, as WebP about {webp}",
+      "keepsOriginal": "The original stays where it is. \"Original\" in the file list brings it back.",
+      "keepsOriginals": "The originals stay where they are. \"Original\" in the file list brings one back.",
+      "nothing": "All images of this scene are WebP already.",
+      "done": {
+        "one": "Done: {file} is WebP now, {saved} less to download. Scenes changed: {scenes}.",
+        "many": "Done: {count} images are WebP now, {saved} less to download. Scenes changed: {scenes}."
+      },
+      "kept": "Left as they are, because they would not be smaller as WebP: {files}",
+      "unchanged": "Nothing changed, none of the images would be smaller as WebP."
+    },
     "Optimize": {
-      "title": "Make the image smaller",
-      "intro": "The doctor makes a WebP copy of {file} and uses it in this scene.",
       "size": "Size",
       "side": "longest side {side} pixels",
       "keep": "keep the size",
       "quality": "Quality",
       "q": {"high": "high (larger file)", "normal": "normal", "small": "small file"},
-      "others": "Also use it in the other scenes with this image ({count})",
-      "keepsOriginal": "The original stays where it is. \"Original\" in the file list brings it back.",
-      "make": "Make the copy",
+      "others": "Also switch other scenes that use the same files ({count})",
       "cancel": "Cancel",
-      "working": "Making a smaller copy of {file}…",
-      "result": "Original: {before}, {from} pixels. Copy: {after}, {to} pixels.",
-      "notSmaller": "The copy is not smaller than the original.",
-      "question": "Use the copy? Scenes that change: {count}.",
-      "use": "Use the copy",
-      "done": "Done: {saved} less to download. Scenes using the copy: {count}.",
       "failed": "The copy could not be made: {reason}",
       "error": {
         "animated": "the image is animated",

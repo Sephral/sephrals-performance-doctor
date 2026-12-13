@@ -9,7 +9,7 @@ const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 import {
   MODULE_ID, TEMPLATES, formatBytes, formatDuration, formatSpeed, isShown, num, ownerName, setting, t
 } from "./config.mjs";
-import {bindCopy, confirmReload, optimizeFlow, showGuide} from "./dialogs.mjs";
+import {bindCopy, confirmReload, showGuide} from "./dialogs.mjs";
 import {runExperiments, strongestEffect, moduleFilterNames} from "./experiments.mjs";
 import {PRESETS, applyPreset, applySettings, currentValues, madeChanges, undoChanges} from "./fixes.mjs";
 import {copiesOf, restoreOriginal} from "./image-tools.mjs";
@@ -20,6 +20,7 @@ import {SELF} from "./owners.mjs";
 import {abortProfile, armStartupProfile, isProfiling, profile} from "./profiler.mjs";
 import {MODES, diagnoseProfile, sortFindings, suggestedSettings} from "./rules.mjs";
 import {canOptimize, checkScene, diagnoseScene, fileName} from "./scene-check.mjs";
+import {isCompact, notWebp, suggestedSide, webpFlow} from "./webp-flow.mjs";
 import {checkViewedScene, clientFindings, forgetViewedScene, results, snapshot} from "./state.mjs";
 import {
   askToCheck, diagnoseTable, issueTitle, playerCapabilities, playerMessages, recentLoads, tableRows, tellGM, watchPlayers
@@ -376,8 +377,14 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
         return {action: "tellGM", ref, icon: "fa-solid fa-paper-plane", label: t("SPD.Action.tellGM"), disabled: !online,
           hint: online ? "" : t("SPD.Action.noGM")};
       }
-      case "optimize": return gm ? {action: "optimize", ref, src: fix.src, icon: "fa-solid fa-wand-magic-sparkles", primary: true,
-        label: t("SPD.Action.optimize")} : null;
+      case "optimize": {
+        if ( !gm ) return null;
+        const webp = !isCompact({src: fix.src, type: fix.type});
+        return {action: "optimize", ref, src: fix.src, side: fix.side, primary: true,
+          icon: webp ? "fa-solid fa-file-image" : "fa-solid fa-wand-magic-sparkles", label: t(webp ? "SPD.Action.webp" : "SPD.Action.optimize")};
+      }
+      case "webpScene": return gm ? {action: "optimize", ref, icon: "fa-solid fa-file-image", primary: true,
+        label: t("SPD.Action.webpScene")} : null;
       case "openDocument": return {action: "openDocument", ref, collection: fix.collection, id: fix.id,
         icon: "fa-solid fa-up-right-from-square", label: t("SPD.Action.openDocument")};
     }
@@ -534,6 +541,11 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     context.findings = this.#showFindings(findings, "scene");
     if ( gm ) {
       const copies = sample ? sample.copies : copiesOf(scene);
+      const copied = new Set(copies.map(c => c.to));
+      const open = notWebp(summary.assets, copied);
+      // The scene hint has the same button, the file list shows it only when the hint does not
+      context.webpScene = open.count && !findings.some(f => f.id === "sceneWebp")
+        ? {hint: t("SPD.Scene.webpHint", {count: open.count, bytes: formatBytes(open.bytes)})} : null;
       context.assets = summary.assets.filter(a => !a.audio).sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0)).slice(0, 40)
         .map(a => ({
           src: a.src,
@@ -544,8 +556,10 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
           bytes: a.bytes === null ? "?" : formatBytes(a.bytes),
           px: a.width ? `${a.width} × ${a.height}` : "–",
           heavy: ((a.bytes ?? 0) >= 15 * 1024 * 1024) || (Math.max(a.width ?? 0, a.height ?? 0) >= 8192),
-          optimize: canOptimize(a) && (((a.bytes ?? 0) >= 2 * 1024 * 1024) || (Math.max(a.width ?? 0, a.height ?? 0) > 4096)),
-          copy: copies.some(c => c.to === a.src),
+          webp: canOptimize(a) && !isCompact(a) && !copied.has(a.src),
+          optimize: canOptimize(a) && isCompact(a) && !copied.has(a.src)
+            && (((a.bytes ?? 0) >= 2 * 1024 * 1024) || (Math.max(a.width ?? 0, a.height ?? 0) > 4096)),
+          copy: copied.has(a.src),
           error: a.error
         }));
       context.sounds = summary.soundBytes ? formatBytes(summary.soundBytes) : null;
@@ -1027,11 +1041,20 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
 
   static async #onOptimize(event, target) {
     const scene = (this.sceneId ? game.scenes.get(this.sceneId) : null) ?? globalThis.canvas?.scene;
-    const src = target.dataset.src;
-    if ( !scene || !src ) return;
+    if ( !scene || this.busy.optimize ) return;
+    const src = target.dataset.src || null;
     this.busy.optimize = true;
     try {
-      const done = await optimizeFlow(src, scene);
+      let summary = memory.scenes.get(scene.id);
+      if ( !summary ) {
+        summary = await checkScene(scene);
+        memory.scenes.set(scene.id, summary);
+      }
+      const asset = src ? summary.assets.find(a => a.src === src) : null;
+      const limits = playerCapabilities().map(p => p.maxTexture).filter(n => n > 0);
+      const limit = Number(target.dataset.side) || (limits.length ? Math.min(...limits) : 0);
+      const done = await webpFlow(scene, summary.assets, {only: src ? [src] : null,
+        maxSide: asset ? suggestedSide(asset, limit) : 0, skip: new Set(copiesOf(scene).map(c => c.to))});
       if ( done ) {
         countFeature(MODULE_ID, "webpCopy");
         tipUsed(MODULE_ID, "webpCopy");

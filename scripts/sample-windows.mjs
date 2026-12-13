@@ -8,12 +8,13 @@
 
 import {MODULE_ID, num, sampleOwners, t} from "./config.mjs";
 import {PerformanceDoctor} from "./doctor-app.mjs";
-import {guideContent, optimizeContent, optimizeResultContent, reloadContent} from "./dialogs.mjs";
+import {guideContent, reloadContent} from "./dialogs.mjs";
 import {loadoutsHint} from "./loadouts.mjs";
 import {SlowGamePrompt} from "./prompt.mjs";
 import {KINDS, SAMPLE_OWNERS, buildSample} from "./sample-data.mjs";
 import {tipListHtml} from "./tips.mjs";
 import {closeSample, markSample, openSampleHtml, sampleActions, sampleId, sampleText} from "./samples.mjs";
+import {sideChoices, webpCandidates, webpContent} from "./webp-flow.mjs";
 
 /** Actions of the window that only look: switch a tab, open a guide or a row, close the hint, open the settings. */
 const LOOKING = ["pickTab", "guide", "toggleRow", "dismissBanner", "openSettings"];
@@ -89,10 +90,44 @@ async function openHint() {
   return app;
 }
 
-/** Sizes of the smaller copy that the question after the conversion shows. */
-function madeSizes(smaller) {
-  return {originalBytes: 44 * 1024 * 1024, bytes: smaller ? 6.2 * 1024 * 1024 : 46 * 1024 * 1024, originalWidth: 7600, originalHeight: 5200,
-    width: smaller ? 6144 : 7600, height: smaller ? 4204 : 5200};
+const MB = 1024 * 1024;
+
+/** Made-up images of a scene for the WebP dialog. */
+function sampleImages() {
+  const image = (src, bytes, width, height, type, roles) => ({src, bytes, width, height, type, roles: new Set(roles), uses: 1,
+    video: false, audio: false, animated: false, error: null});
+  return [
+    image("worlds/demo/maps/old-mill-day.png", 44 * MB, 7600, 5200, "image/png", ["background"]),
+    image("worlds/demo/maps/mill-cellar.jpg", 9 * MB, 9000, 6000, "image/jpeg", ["foreground"]),
+    image("worlds/demo/maps/fog-drift.png", 7 * MB, 4096, 4096, "image/png", ["fog"]),
+    image("worlds/demo/maps/mill-roof.webp", 5 * MB, 6144, 4096, "image/webp", ["tile"]),
+    image("worlds/demo/tiles/barrels.png", 0.4 * MB, 1024, 1024, "image/png", ["tile"]),
+    image("worlds/demo/tiles/cart.jpg", 0.3 * MB, 800, 600, "image/jpeg", ["tile"])
+  ];
+}
+
+/**
+ * The WebP dialog over made-up images.
+ * @param {"scene"|"one"|"working"} kind
+ * @returns {string}   HTML
+ */
+function webpSample(kind) {
+  const one = kind === "one";
+  const maxSide = one ? 4096 : 0;
+  const candidates = webpCandidates(sampleImages(), maxSide, {only: one ? ["worlds/demo/maps/mill-roof.webp"] : null});
+  const states = one ? {"mill-roof.webp": {estimate: {bytes: 1.9 * MB, originalBytes: 5 * MB, width: 4096, height: 2731}}} : {
+    "old-mill-day.png": kind === "working" ? {status: "done", after: 6.2 * MB} : {estimate: {bytes: 6.2 * MB, originalBytes: 44 * MB}},
+    "mill-cellar.jpg": kind === "working" ? {status: "working"} : {estimate: {bytes: 3.1 * MB, originalBytes: 9 * MB}},
+    "fog-drift.png": {estimate: {bytes: 0.9 * MB, originalBytes: 7 * MB}},
+    "barrels.png": kind === "working" ? {estimate: {bytes: 0.1 * MB, originalBytes: 0.4 * MB}} : {},
+    "cart.jpg": {checked: false, estimate: {bytes: 0.35 * MB, originalBytes: 0.3 * MB}}
+  };
+  const stateOf = c => ({...(states[c.asset.src.split("/").pop()] ?? {}), ...(kind === "working" ? {disabled: true} : {})});
+  const off = kind === "working" ? "disabled" : "";
+  const buttons = `<div class="spd-webp-buttons"><button type="button" ${off}><i class="fa-solid fa-file-image"></i> `
+    + `${t("SPD.Webp.convert")}</button><button type="button" ${off}>${t("SPD.Optimize.cancel")}</button></div>`;
+  return webpContent({scene: sampleText("place"), candidates, maxSide, sides: sideChoices(maxSide),
+    others: one ? 0 : 2, stateOf, busy: kind === "working"}) + buttons;
 }
 
 /**
@@ -109,12 +144,9 @@ export function sampleWindows() {
     open: () => openSampleHtml({moduleId: MODULE_ID, id, title: typeof title === "function" ? title() : title, body, width})});
   dialog("reload", () => t("SPD.Reload.title"), () => `${reloadContent()}<p><button type="button">${t("SPD.Reload.now")}</button> `
     + `<button type="button">${t("SPD.Reload.later")}</button></p>`);
-  dialog("optimize", () => t("SPD.Optimize.title"), () => `${optimizeContent("worlds/demo/maps/old-mill-day.png", 2)}<p>`
-    + `<button type="button">${t("SPD.Optimize.make")}</button> <button type="button">${t("SPD.Optimize.cancel")}</button></p>`);
-  dialog("optimize-result", () => t("SPD.Optimize.title"), () => `${optimizeResultContent(madeSizes(true), 3)}<p>`
-    + `<button type="button">${t("SPD.Optimize.use")}</button> <button type="button">${t("SPD.Optimize.cancel")}</button></p>`);
-  dialog("optimize-worse", () => t("SPD.Optimize.title"), () => `${optimizeResultContent(madeSizes(false), 1)}<p>`
-    + `<button type="button">${t("SPD.Optimize.use")}</button> <button type="button">${t("SPD.Optimize.cancel")}</button></p>`);
+  dialog("webp", () => t("SPD.Webp.title"), () => webpSample("scene"), 500);
+  dialog("webp-one", () => t("SPD.Webp.title"), () => webpSample("one"), 500);
+  dialog("webp-working", () => t("SPD.Webp.title"), () => webpSample("working"), 500);
   dialog("tips", () => t("SPD.Sample.entry.tips"), () => tipListHtml(MODULE_ID), 520);
   entries.push({id: "prompt", group: t("SPD.Sample.group.dialogs"), label: label("prompt"), open: openHint});
   for ( const id of GUIDES ) {

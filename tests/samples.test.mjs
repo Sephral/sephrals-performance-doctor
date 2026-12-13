@@ -17,7 +17,7 @@ test("every entry builds and has a label in both languages", () => {
     assert.ok(en.entry[kind], `en ${kind}`);
     assert.ok(de.entry[kind], `de ${kind}`);
   }
-  for ( const key of ["reload", "optimize", "optimize-result", "optimize-worse", "prompt"] ) {
+  for ( const key of ["reload", "webp", "webp-one", "webp-working", "prompt"] ) {
     assert.ok(en.entry[key] && de.entry[key], key);
   }
   assert.deepEqual(Object.keys(en.entry).sort(), Object.keys(de.entry).sort());
@@ -43,7 +43,7 @@ test("the fine sample has no hint", () => {
 test("the heavy scene brings heavy file hints for the GM", () => {
   const {sample} = buildSample("scene", {text});
   const ids = diagnoseScene(sample.summaries.mill, {players: sample.players}).map(f => f.id);
-  for ( const id of ["sceneDownloadPlayer", "imageHeavy", "imageTooLargeForPlayers", "videoHeavy", "imagePng"] ) assert.ok(ids.includes(id), id);
+  for ( const id of ["sceneDownloadPlayer", "imageHeavy", "imageTooLargeForPlayers", "videoHeavy", "sceneWebp"] ) assert.ok(ids.includes(id), id);
 });
 
 test("the crowded scene brings every crowd hint and a large image", () => {

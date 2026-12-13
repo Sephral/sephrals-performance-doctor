@@ -364,6 +364,18 @@
   color: var(--spd-muted);
 }
 
+.spd .spd-subhead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.spd .spd-subhead-row .spd-subhead {
+  margin: 0;
+}
+
 .spd .spd-verdict {
   font-weight: 600;
 }
@@ -830,6 +842,139 @@
 .spd .spd-warn {
   color: #9a5b13;
   font-weight: 600;
+}
+
+/* The WebP dialog: works on the light and the dark dialog of Foundry, so lines and muted text follow the text color */
+.spd-webp {
+  --spd-webp-line: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.spd-webp > p {
+  margin: 6px 0;
+}
+
+.spd-webp .spd-webp-options {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.spd-webp .spd-webp-field {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.spd-webp .spd-webp-field select {
+  width: 100%;
+}
+
+.spd-webp .spd-webp-list {
+  max-height: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--spd-webp-line);
+  border-radius: var(--spd-radius-small);
+}
+
+.spd-webp .spd-webp-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--spd-webp-line);
+  cursor: pointer;
+}
+
+.spd-webp .spd-webp-row:last-child {
+  border-bottom: none;
+}
+
+.spd-webp .spd-webp-row input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.spd-webp .spd-webp-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.spd-webp .spd-webp-name {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.spd-webp .spd-webp-name strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spd-webp .spd-webp-name .spd-muted,
+.spd-webp .spd-webp-text small {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.spd-webp .spd-webp-name .spd-muted {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.spd-webp .spd-webp-text small {
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spd-webp .spd-webp-total {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spd-webp .spd-webp-empty {
+  margin: 0;
+  padding: 10px 8px;
+  white-space: normal;
+}
+
+.spd-webp > .spd-muted {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.spd-webp .spd-check[hidden],
+.spd-webp .spd-webp-total[hidden] {
+  display: none;
+}
+
+/* The buttons under the sample of the dialog, laid out like the dialog's own */
+.spd-webp-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.spd-webp-buttons button {
+  flex: 1 1 0;
+  white-space: nowrap;
 }
 
 /* The hint for a slow game */

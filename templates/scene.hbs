@@ -42,7 +42,10 @@
   </div>
 
   {{#if assets}}
-  <h3 class="spd-subhead">{{localize "SPD.Scene.files"}}</h3>
+  <div class="spd-subhead-row">
+    <h3 class="spd-subhead">{{localize "SPD.Scene.files"}}</h3>
+    {{#if webpScene}}<button type="button" class="spd-primary" data-action="optimize" data-tooltip="{{webpScene.hint}}"><i class="fa-solid fa-file-image" aria-hidden="true"></i>{{localize "SPD.Action.webpScene"}}</button>{{/if}}
+  </div>
   <table class="spd-table spd-assets">
     <thead><tr><th>{{localize "SPD.Scene.file"}}</th><th>{{localize "SPD.Scene.use"}}</th><th class="num">{{localize "SPD.Scene.size"}}</th><th class="num">{{localize "SPD.Scene.pixels"}}</th><th></th></tr></thead>
     <tbody>
@@ -54,7 +57,8 @@
         <td class="num">{{px}}</td>
         <td class="spd-cell-actions">
           {{#if copy}}<button type="button" data-action="restore" data-src="{{src}}" data-tooltip="{{localize "SPD.Scene.restoreHint"}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{localize "SPD.Scene.restore"}}</button>
-          {{else}}{{#if optimize}}<button type="button" class="spd-primary" data-action="optimize" data-src="{{src}}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{localize "SPD.Action.optimize"}}</button>{{/if}}{{/if}}
+          {{else if webp}}<button type="button" data-action="optimize" data-src="{{src}}" data-tooltip="{{localize "SPD.Scene.webpRowHint"}}"><i class="fa-solid fa-file-image" aria-hidden="true"></i>{{localize "SPD.Action.webp"}}</button>
+          {{else if optimize}}<button type="button" class="spd-primary" data-action="optimize" data-src="{{src}}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{localize "SPD.Action.optimize"}}</button>{{/if}}
         </td>
       </tr>
       {{/each}}
