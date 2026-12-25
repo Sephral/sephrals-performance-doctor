@@ -1196,10 +1196,22 @@
 }
 
 #players #performance-stats:has(> .spd-players-button) #latency {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* When it gets tight the word gives way, never the number */
+#players #performance-stats:has(> .spd-players-button) #latency label {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+#players #performance-stats:has(> .spd-players-button) #latency .average {
+  flex: none;
 }
 
 /* Players list: the button next to the frame rate */
