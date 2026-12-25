@@ -1187,6 +1187,21 @@
   font-size: 12px;
 }
 
+/* Players list: latency, frame rate and both buttons stay on one line, also with three digits */
+#players #performance-stats:has(> .spd-players-button) {
+  flex-wrap: nowrap;
+  gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#players #performance-stats:has(> .spd-players-button) #latency {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Players list: the button next to the frame rate */
 #players .spd-players-button {
   flex: 0 0 auto;
