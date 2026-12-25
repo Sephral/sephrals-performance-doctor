@@ -17,16 +17,17 @@ export const SETTINGS = {
   theme: {type: String, default: "signature", scope: "client", onChange: "redraw", choices: {
     signature: "SPD.SETTINGS.theme.signature", foundry: "SPD.SETTINGS.theme.foundry"}},
   autoPrompt: {type: Boolean, default: true, scope: "client"},
-  shareWithGM: {type: Boolean, default: true, scope: "client"},
+  shareWithGM: {type: Boolean, default: true, scope: "client", onChange: "sight"},
   attribution: {type: Boolean, default: true, scope: "client", requiresReload: true},
   gmAlerts: {type: Boolean, default: true},
   slowLoadSeconds: {type: Number, default: 20, range: {min: 10, max: 120, step: 5}},
-  sceneWarnings: {type: Boolean, default: true}
+  sceneWarnings: {type: Boolean, default: true},
+  sightWarnings: {type: Boolean, default: true, onChange: "sight"}
 };
 
 /**
  * Register all settings of the module and its menus.
- * @param {{language: Function, redraw: Function}} handlers
+ * @param {{language: Function, redraw: Function, sight: Function}} handlers
  * @param {{open: typeof ApplicationV2, selfTest: typeof ApplicationV2}} menus
  */
 export function registerSettings(handlers, menus) {
@@ -80,7 +81,7 @@ export function registerSettings(handlers, menus) {
  */
 export function changeLanguage(value, redraw) {
   applyModuleLanguage(value).then(() => {
-    for ( const id of ["spd-doctor", "spd-prompt"] ) {
+    for ( const id of ["spd-doctor", "spd-prompt", "spd-sight"] ) {
       const app = foundry.applications.instances.get(id);
       if ( isShown(app) ) app.render({window: {title: app.title}});
     }

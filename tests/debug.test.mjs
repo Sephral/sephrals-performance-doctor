@@ -32,7 +32,7 @@ test("the debug file button and the doctor's part are registered", () => {
 
 test("the doctor's part keeps going when a reading fails", () => {
   const state = describeState();
-  assert.deepEqual(Object.keys(state), ["snapshot", "findings", "tests", "changes", "phases", "players"]);
+  assert.deepEqual(Object.keys(state), ["snapshot", "findings", "tests", "changes", "phases", "players", "sight"]);
   assert.deepEqual(state.tests, {experiments: null, profile: null});
   assert.deepEqual(state.players, []);
 });

@@ -100,6 +100,10 @@ test("every key used by scripts and templates exists", async () => {
   }
   for ( const id of ["hook", "ticker", "timer", "frame", "long"] ) add(`SPD.Modules.kind.${id}`);
   for ( const id of ["scripts", "world", "init", "canvas", "ready"] ) add(`SPD.Startup.phase.${id}`);
+  for ( const id of ["noToken", "noTokenExplored", "noRight", "sightOff", "hidden", "otherLevel", "dark", "noCharacter", "blind", "checking",
+    "fine", "fineLikely"] ) add(`SPD.Sight.cause.${id}`);
+  for ( const id of ["rights", "sight", "reveal", "level", "assign"] ) add(`SPD.Sight.step.${id}`);
+  for ( const id of ["place", "sight", "reveal", "light", "show"] ) add(`SPD.Sight.done.${id}`);
   for ( const id of [...COLLECTIONS, "other"] ) add(`SPD.World.collection.${id}`);
   for ( const id of ["animated", "toolarge", "nowebp", "unknownsize", "permission"] ) add(`SPD.Optimize.error.${id}`);
   for ( const id of ["unknown", "core", "world", "extension", "content", "self"] ) add(`SPD.Owner.${id}`);

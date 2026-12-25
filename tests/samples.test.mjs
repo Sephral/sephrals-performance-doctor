@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {KINDS, SAMPLE_OWNERS, buildSample} from "../scripts/sample-data.mjs";
+import {KINDS, SAMPLE_OWNERS, SIGHT_KINDS, buildSample, buildSight} from "../scripts/sample-data.mjs";
 import {diagnoseClient, diagnoseProfile} from "../scripts/rules.mjs";
 import {diagnoseScene} from "../scripts/scene-check.mjs";
 import {diagnoseTable} from "../scripts/table.mjs";
@@ -17,7 +17,7 @@ test("every entry builds and has a label in both languages", () => {
     assert.ok(en.entry[kind], `en ${kind}`);
     assert.ok(de.entry[kind], `de ${kind}`);
   }
-  for ( const key of ["reload", "webp", "webp-one", "webp-working", "prompt"] ) {
+  for ( const key of [...SIGHT_KINDS, "sight-place", "reload", "webp", "webp-one", "webp-working", "prompt"] ) {
     assert.ok(en.entry[key] && de.entry[key], key);
   }
   assert.deepEqual(Object.keys(en.entry).sort(), Object.keys(de.entry).sort());
@@ -51,6 +51,17 @@ test("the crowded scene brings every crowd hint and a large image", () => {
   const ids = diagnoseScene(sample.summaries.caves, {players: sample.players}).map(f => f.id);
   assert.equal(ids.filter(id => id.startsWith("crowd.")).length, 9);
   for ( const id of ["imageLarge", "sceneGpuMemory", "sceneEmbedded"] ) assert.ok(ids.includes(id), id);
+});
+
+test("the samples about the players' sight show every cause", () => {
+  const causes = SIGHT_KINDS.flatMap(kind => buildSight(kind, {text}).state.rows.map(r => r.cause));
+  for ( const cause of ["noToken", "noRight", "sightOff", "hidden", "noCharacter", "dark", "fine"] ) {
+    assert.ok(causes.includes(cause), cause);
+  }
+  assert.ok(buildSight("sight-mixed", {text}).state.alarm);
+  assert.ok(buildSight("sight-picture", {text}).state.picture);
+  assert.ok(!buildSight("sight-dark", {text}).state.alarm);
+  assert.deepEqual(new Set(buildSight("sight-done", {text}).state.rows.map(r => r.cause)), new Set(["fine"]));
 });
 
 test("the table samples bring the table hints", () => {

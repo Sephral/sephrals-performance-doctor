@@ -13,12 +13,14 @@
       "gm": "SL",
       "sceneSquare": "Marktplatz",
       "sceneCaves": "Hallende Höhlen",
+      "sceneInn": "Gasthaus zur Eule",
       "group": {
         "window": "Doktor-Fenster",
         "assistant": "Assistent",
         "player": "Spieleransicht",
         "dialogs": "Rückfragen und Hinweise",
-        "guides": "Anleitungen"
+        "guides": "Anleitungen",
+        "sight": "Spieler sehen nichts"
       },
       "entry": {
         "overview-cpu": "Übersicht: Der Prozessor ist zu langsam",
@@ -58,7 +60,12 @@
         "webp-one": "Rückfrage: Ein Bild verkleinern",
         "webp-working": "Rückfrage: Umwandlung in WebP läuft",
         "prompt": "Hinweis: Das Spiel ruckelt",
-        "tips": "Tipps: Wusstest du?"
+        "tips": "Tipps: Wusstest du?",
+        "sight-mixed": "Spieler sehen nichts: Verschiedene Gründe",
+        "sight-picture": "Spieler sehen nichts: Bild ohne Wände",
+        "sight-dark": "Spieler sehen nichts: Es ist dunkel",
+        "sight-done": "Spieler sehen nichts: Behoben",
+        "sight-place": "Spieler sehen nichts: Tokens setzen"
       }
     },
     "LANGUAGE": {
@@ -70,11 +77,12 @@
       "uiLanguage": {"name": "Sprache des Moduls", "hint": "Die Sprache des Performance-Doktors auf diesem Computer."},
       "theme": {"name": "Aussehen", "hint": "Warme Papierfarben oder die dunklen Farben von Foundry, für dich.", "signature": "Signature", "foundry": "Foundry"},
       "autoPrompt": {"name": "Hilfe anbieten, wenn das Spiel langsam ist", "hint": "Bleibt deine Bildrate etwa eine Minute lang sehr niedrig, bietet ein kleines Fenster Hilfe an. Höchstens einmal pro Sitzung."},
-      "shareWithGM": {"name": "Meine Werte mit der SL teilen", "hint": "Schickt Bildrate, Verzögerung, Download-Geschwindigkeit, Grafikchip und Ladezeiten der Szenen an die SL, damit sie helfen kann. Andere Spieler bekommen nichts davon."},
+      "shareWithGM": {"name": "Meine Werte mit der SL teilen", "hint": "Schickt Bildrate, Verzögerung, Download-Geschwindigkeit, Grafikchip und Ladezeiten der Szenen an die SL, dazu ob du die Karte siehst. So kann sie helfen. Andere Spieler bekommen nichts davon."},
       "attribution": {"name": "Merken, welches Modul was anmeldet", "hint": "Nötig für die Modulmessung: Der Doktor merkt sich, welches Paket welchen Hook und welche Ticker-Funktion anmeldet. Kostet keine spürbare Zeit. Wirkt nach einem Neuladen."},
       "gmAlerts": {"name": "Hinweise für die SL", "hint": "Meldungen, wenn ein Spieler lange auf eine Szene wartet, Bilder nicht laden kann oder ein ernstes Problem hat."},
       "slowLoadSeconds": {"name": "Langsames Laden ab", "hint": "Sekunden, nach denen das Laden einer Szene bei einem Spieler als langsam gilt."},
-      "sceneWarnings": {"name": "Vor schweren Szenen warnen", "hint": "Wenn du eine Szene aktivierst oder ein sehr großes Bild einfügst, prüft der Doktor die Größe und warnt dich."}
+      "sceneWarnings": {"name": "Vor schweren Szenen warnen", "hint": "Wenn du eine Szene aktivierst oder ein sehr großes Bild einfügst, prüft der Doktor die Größe und warnt dich."},
+      "sightWarnings": {"name": "Melden, wenn Spieler nichts sehen", "hint": "Ist die Karte für Spieler schwarz, weil ihnen ein Token oder die Sicht fehlt, meldet sich der Doktor nach zehn Sekunden und bietet an, es zu beheben."}
     },
     "Menu": {
       "open": {"name": "Performance-Doktor", "label": "Performance-Doktor öffnen", "hint": "Herausfinden, warum das Spiel langsam ist, und es beheben."}
@@ -192,7 +200,11 @@
       "optimize": "Verkleinern",
       "webp": "In WebP",
       "webpScene": "Szene in WebP umwandeln",
-      "openDocument": "Öffnen", "settings": "Einstellungen"
+      "openDocument": "Öffnen", "settings": "Einstellungen",
+      "sightOpen": "Karte sichtbar machen",
+      "sightLight": "Karte beleuchten",
+      "sightUndo": "Rückgängig machen",
+      "sightUnmute": "Wieder melden"
     },
     "Finding": {
       "softwareRenderer": {"title": "Dein Browser zeichnet ohne Grafikkarte", "text": "Foundry läuft auf „{gpu}“, einem Software-Ersatz: Der Prozessor muss jedes Bild selbst zeichnen. Allein das drückt das Spiel auf wenige Bilder pro Sekunde, auch auf einem starken Computer. Schalte die Hardwarebeschleunigung in deinem Browser ein und starte ihn neu."},
@@ -255,7 +267,12 @@
       "manyModules": {"title": "{count} Module sind aktiv", "text": "Jedes Modul lädt Skripte und kann Zeit kosten. Schalte ab, was diese Welt nicht braucht."},
       "allSlowDownloads": {"title": "Alle {count} Spieler laden langsam", "text": "Wenn alle langsam sind, liegt der Engpass oft beim Upload des Servers, etwa wenn Foundry zu Hause läuft. Kleinere Bilder helfen, oder ein Hosting mit schneller Leitung."},
       "allHighLatency": {"title": "Alle {count} Spieler haben eine langsame Verbindung zum Server", "text": "Wenn alle verzögert sind, ist wahrscheinlich der Server oder seine Leitung ausgelastet oder weit weg."},
-      "playerProblem": {"title": "{name}: {issue}", "text": "Bitte den Spieler, den Performance-Doktor zu öffnen (Knopf neben dem Namen). Er erklärt die Lösung Schritt für Schritt."}
+      "playerProblem": {"title": "{name}: {issue}", "text": "Bitte den Spieler, den Performance-Doktor zu öffnen (Knopf neben dem Namen). Er erklärt die Lösung Schritt für Schritt."},
+      "sightNone": {"title": "Diese Karte ist für Spieler schwarz: {names}", "text": "Die Token-Sicht der Szene ist an, aber sie haben hier keinen Token, der etwas sieht. Globales Licht allein ändert daran nichts."},
+      "sightPartly": {"title": "Sehen nur, was Lichter mit Sicht zeigen: {names}", "text": "Lichter dieser Szene geben auch ohne Token Sicht auf ihre Umgebung. Der Rest der Karte bleibt schwarz."},
+      "sightDark": {"title": "Sehen nur den eigenen Token: {names}", "text": "Bei ihren Tokens ist kein Licht, und im Dunkeln sehen sie nichts."},
+      "sightMuted": {"title": "Schwarze Karten werden hier nicht gemeldet", "text": "Du hast gesagt, dass es auf dieser Szene Absicht ist."},
+      "sightUndo": {"title": "Zuletzt vom Doktor geändert: {what}"}
     },
     "Short": {
       "softwareRenderer": "Keine Hardwarebeschleunigung",
@@ -623,6 +640,64 @@
       "never": "Nicht mehr fragen",
       "off": "Der Doktor fragt nicht mehr. Du kannst es in den Moduleinstellungen wieder einschalten."
     },
+    "Sight": {
+      "title": "Sicht der Spieler",
+      "intro": {
+        "black": "Die Karte „{scene}“ ist gerade schwarz für diese Spieler:",
+        "dark": "Auf der Karte „{scene}“ stehen diese Spieler im Dunkeln:",
+        "checking": "Der Doktor prüft, ob alle die Karte „{scene}“ sehen.",
+        "fine": "Alle Spieler sehen die Karte „{scene}“.",
+        "nobody": "Gerade ist kein Spieler auf der Karte „{scene}“."
+      },
+      "seeing": "Sehen die Karte schon: {names}",
+      "cause": {
+        "noToken": "Kein Token auf der Karte",
+        "noTokenExplored": "Kein Token mehr auf der Karte, sieht nur Erkundetes",
+        "noRight": "Keine Rechte am eigenen Token",
+        "sightOff": "Die Sicht des Tokens ist aus",
+        "hidden": "Der Token ist versteckt",
+        "otherLevel": "Schaut auf eine andere Ebene",
+        "dark": "Kein Licht, sieht nur den eigenen Token",
+        "noCharacter": "Hat keinen Charakter",
+        "blind": "Der Token ist blind",
+        "checking": "Wird geprüft",
+        "fine": "Sieht die Karte",
+        "fineLikely": "Sollte die Karte jetzt sehen"
+      },
+      "step": {
+        "rights": "Rechte öffnen",
+        "sight": "Sicht einschalten",
+        "reveal": "Aufdecken",
+        "level": "Dorthin holen",
+        "assign": "Zuweisen"
+      },
+      "pick": "Charakter dieses Spielers",
+      "light": "Karte beleuchten, hier gibt es kein Licht",
+      "placeOne": "Token setzen",
+      "placeMany": "Tokens setzen",
+      "show": "Ganze Karte zeigen",
+      "showHint": "Schaltet die Token-Sicht aus: Alle Räume sind zu sehen.",
+      "showHintNpcs": "Schaltet die Token-Sicht aus: Alle Räume sind zu sehen, auch Tokens von NSC, die nicht versteckt sind ({count}).",
+      "undo": "Rückgängig: {what}",
+      "done": {
+        "place": "Tokens gesetzt",
+        "sight": "Sicht eingeschaltet",
+        "reveal": "Aufgedeckt",
+        "light": "Karte beleuchtet",
+        "show": "Ganze Karte gezeigt"
+      },
+      "intended": "Hier ist das Absicht",
+      "intendedHint": "Auf dieser Szene meldet sich der Doktor nicht mehr. Im Tab Szene kannst du es zurücknehmen.",
+      "muted": "Auf dieser Szene meldet sich der Doktor nicht mehr. Im Tab Szene des Performance-Doktors kannst du es zurücknehmen.",
+      "failed": "Das hat nicht geklappt: {error}",
+      "place": {
+        "one": "{name} auf die Karte setzen",
+        "many": "{count} Tokens auf die Karte setzen",
+        "keys": "Klick setzt, Rechtsklick oder Esc bricht ab, Umschalt löst vom Raster"
+      },
+      "known": "{name} weiß Bescheid, dass du die Karte gerade nicht siehst.",
+      "darkNotice": "Auf der Karte „{scene}“ ist es dunkel. Nur den eigenen Token sehen: {names}. Licht kannst du im Performance-Doktor machen, Tab Szene."
+    },
     "SELFTEST": {
       "Title": "Selbsttest des Performance-Doktors",
       "Run": "Selbsttest starten",
@@ -631,6 +706,7 @@
       "Attribution": "Nur {share} % der Hook-Funktionen haben einen bekannten Besitzer. Lädt das Modul als Bibliothek, und ist die Zuordnung eingeschaltet?",
       "NoSystemHooks": "Von {system} wurde keine Hook-Funktion gesehen. Das System wurde vielleicht vor dem Modul geladen.",
       "Meter": "Das Messgerät sitzt nicht auf der Spielfläche.",
+      "Sight": "Foundrys Sichtprüfung fehlt. Ob Spieler die Karte sehen, liest der Doktor dann nur aus der Szene ab.",
       "Resources": "Der Browser meldet keine Downloads.",
       "NoLongFrames": "Dieser Browser meldet keine langen Bilder (Chrome und Edge tun es).",
       "Gpu": "Der Grafikchip ließ sich nicht lesen.",

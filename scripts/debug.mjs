@@ -11,6 +11,9 @@ import {phases, startupPhases} from "./profiler.mjs";
 import {clientFindings, results, snapshot} from "./state.mjs";
 import {tableRows} from "./table.mjs";
 
+/** What the watch over the players' sight knows, handed over by registerDebug(). */
+let describeSight = () => null;
+
 /**
  * Run one part and keep its error instead, so one broken reading does not cost the rest.
  * @param {Function} fn
@@ -38,14 +41,17 @@ export function describeState() {
     phases: attempt(() => ({...phases, ...startupPhases()})),
     players: game.user?.isGM
       ? attempt(() => tableRows().map(({id, isGM, self, report, age, load}) => ({id, isGM, self, report, age, load})))
-      : null
+      : null,
+    sight: attempt(() => describeSight())
   };
 }
 
 /**
  * The button in the settings and the doctor's part of the file. Call in "init".
+ * @param {{sight?: () => object}} [parts]
  */
-export function registerDebug() {
+export function registerDebug({sight=null}={}) {
+  if ( sight ) describeSight = sight;
   registerDebugMenu(MODULE_ID, {name: "SPD.DEBUG.Title", label: "SPD.DEBUG.Save", hint: "SPD.DEBUG.Hint"});
   registerDebugProvider({
     moduleId: MODULE_ID,

@@ -19,6 +19,9 @@ import {bandwidth, downloadsByOwner, downloadTime, lastSpeedTest, runSpeedTest} 
 import {SELF} from "./owners.mjs";
 import {abortProfile, armStartupProfile, isProfiling, profile} from "./profiler.mjs";
 import {MODES, diagnoseProfile, sortFindings, suggestedSettings} from "./rules.mjs";
+import {openSightWindow} from "./sight-app.mjs";
+import {lightScene, undoStep} from "./sight-fixes.mjs";
+import {muteScene, onSightChange, sceneFacts, sightFindings} from "./sight-watch.mjs";
 import {canOptimize, checkScene, diagnoseScene, fileName} from "./scene-check.mjs";
 import {isCompact, notWebp, suggestedSide, webpFlow} from "./webp-flow.mjs";
 import {checkViewedScene, clientFindings, forgetViewedScene, results, snapshot} from "./state.mjs";
@@ -71,6 +74,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
       tellGM: PerformanceDoctor.#onTellGM,
       wizard: PerformanceDoctor.#onWizard,
       optimize: PerformanceDoctor.#onOptimize,
+      sight: PerformanceDoctor.#onSight,
       restore: PerformanceDoctor.#onRestore,
       ask: PerformanceDoctor.#onAsk,
       openDocument: PerformanceDoctor.#onOpenDocument,
@@ -126,6 +130,11 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
   #shown = "";
 
   #offSecond = null;
+  #offSight = null;
+
+  /** What the scene tab said about the players' sight, to redraw it only when that changes. */
+  #sightShown = "";
+
   #tick = 0;
 
   /** @override */
@@ -216,7 +225,9 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     this.element.addEventListener("change", event => this.#onChange(event));
-    if ( !this.sample ) this.#offSecond = onSecond(() => this.#everySecond());
+    if ( this.sample ) return;
+    this.#offSecond = onSecond(() => this.#everySecond());
+    this.#offSight = onSightChange(() => this.#onSightChange());
   }
 
   /** @override */
@@ -224,6 +235,8 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     super._onClose(options);
     this.#offSecond?.();
     this.#offSecond = null;
+    this.#offSight?.();
+    this.#offSight = null;
     if ( this.busy.profile && !this.sample ) abortProfile();
   }
 
@@ -385,6 +398,7 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
       }
       case "webpScene": return gm ? {action: "optimize", ref, icon: "fa-solid fa-file-image", primary: true,
         label: t("SPD.Action.webpScene")} : null;
+      case "sight": return gm ? {action: "sight", ref, ...SIGHT_STEPS[fix.step]} : null;
       case "openDocument": return {action: "openDocument", ref, collection: fix.collection, id: fix.id,
         icon: "fa-solid fa-up-right-from-square", label: t("SPD.Action.openDocument")};
     }
@@ -513,6 +527,12 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
       id: s.id, name: s.navName || s.name, selected: s.id === scene?.id, active: s.active})) : null};
     if ( !scene ) return {...context, noScene: true};
     context.sceneName = scene.navName || scene.name;
+    // What the players see is known at once, the files take a moment
+    if ( gm ) {
+      const sight = sample ? (sample.sight ?? []) : sightFindings(scene);
+      this.#sightShown = JSON.stringify(sight);
+      context.sight = this.#showFindings(sight, "sight");
+    }
     let summary = sample ? (sample.summaries[scene.id] ?? null) : memory.scenes.get(scene.id);
     if ( sample && !summary ) return {...context, [sample.sceneState === "failed" ? "failed" : "checking"]: true};
     // A check that failed is not repeated on its own, only by "Check again"
@@ -1068,6 +1088,28 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     }
   }
 
+  /** The players' sight changed: redraw the scene tab when it says something else now. */
+  #onSightChange() {
+    if ( !this.rendered || (this.tab !== "scene") ) return;
+    const scene = (this.sceneId ? game.scenes.get(this.sceneId) : null) ?? globalThis.canvas?.scene;
+    if ( !scene || (JSON.stringify(sightFindings(scene)) === this.#sightShown) ) return;
+    if ( this.element.contains(document.activeElement) && document.activeElement.matches("select") ) return;
+    this.render();
+  }
+
+  static async #onSight(event, target) {
+    const {fix} = this.#findingRef(target.dataset.ref);
+    const scene = (this.sceneId ? game.scenes.get(this.sceneId) : null) ?? globalThis.canvas?.scene;
+    if ( !fix || !scene ) return;
+    switch ( fix.step ) {
+      case "open": await openSightWindow(scene); return;
+      case "light": await lightScene(scene, sceneFacts(scene)); break;
+      case "undo": await undoStep(scene); break;
+      case "unmute": await muteScene(scene, false); break;
+    }
+    this.render();
+  }
+
   static async #onRestore(event, target) {
     const scene = (this.sceneId ? game.scenes.get(this.sceneId) : null) ?? globalThis.canvas?.scene;
     if ( !scene ) return;
@@ -1135,6 +1177,14 @@ export class PerformanceDoctor extends HandlebarsApplicationMixin(ApplicationV2)
     sheet.bringToFront?.();
   }
 }
+
+/** The buttons about the players' sight, label key and look by step. */
+const SIGHT_STEPS = {
+  get open() { return {icon: "fa-solid fa-eye", primary: true, label: t("SPD.Action.sightOpen")}; },
+  get light() { return {icon: "fa-solid fa-sun", primary: true, label: t("SPD.Action.sightLight")}; },
+  get undo() { return {icon: "fa-solid fa-rotate-left", label: t("SPD.Action.sightUndo")}; },
+  get unmute() { return {icon: "fa-solid fa-bell", label: t("SPD.Action.sightUnmute")}; }
+};
 
 /** Icons of the task buttons. */
 const ACTION_ICONS = {

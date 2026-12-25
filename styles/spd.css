@@ -986,6 +986,207 @@
   line-height: 1.4;
 }
 
+/* Players who see nothing */
+.spd-sight.spd-away {
+  /* Not visibility: Foundry's buttons fade, they would catch the click on the map for half a second */
+  display: none !important;
+}
+
+.spd-sight .spd-sight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  line-height: 1.4;
+}
+
+.spd-sight .spd-sight-body p {
+  margin: 0;
+}
+
+.spd-sight .spd-sight-intro {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.spd-sight .spd-sight-intro i {
+  color: var(--spd-good);
+}
+
+.spd-sight .spd-sight-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.spd-sight .spd-sight-rows li {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--spd-line);
+  border-left: 4px solid var(--spd-hint);
+  border-radius: var(--spd-radius-small);
+  background: var(--spd-card);
+}
+
+.spd-sight .spd-sight-rows li[data-state="bad"] { border-left-color: var(--spd-bad); }
+.spd-sight .spd-sight-rows li[data-state="good"] { border-left-color: var(--spd-good); }
+
+.spd-sight .spd-sight-icon {
+  flex: 0 0 18px;
+  color: var(--spd-hint);
+  text-align: center;
+}
+
+.spd-sight li[data-state="bad"] .spd-sight-icon { color: var(--spd-bad); }
+.spd-sight li[data-state="good"] .spd-sight-icon { color: var(--spd-good); }
+
+.spd-sight .spd-sight-who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.spd-sight .spd-sight-who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spd-sight .spd-sight-who small {
+  color: var(--spd-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.spd-sight .spd-sight-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border: 1px solid var(--spd-line);
+  border-radius: 50%;
+}
+
+.spd-sight .spd-sight-rows select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 150px;
+}
+
+.spd-sight .spd-sight-rows button {
+  flex: 0 0 auto;
+}
+
+.spd-sight .spd-sight-light {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.spd-sight .spd-sight-light input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.spd-sight .spd-sight-body > button,
+.spd-sight .spd-sight-show > button {
+  width: 100%;
+}
+
+.spd-sight .spd-sight-show {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spd-sight .spd-sight-body footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--spd-line);
+}
+
+.spd-sight .window-content footer button {
+  font-weight: 400;
+}
+
+/* Choosing the place for the tokens: a layer over the map and a hint at the bottom of the screen */
+.spd-place-layer {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.spd-place-token {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #ffd27a;
+  border-radius: 6px;
+  background: rgb(255 210 122 / 0.22);
+}
+
+.spd-place-token img,
+.spd-place-token video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+.spd-place-hint {
+  position: fixed;
+  z-index: 60;
+  bottom: 110px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(255 210 122 / 0.6);
+  border-radius: 9px;
+  background: rgb(28 26 24 / 0.95);
+  color: #ece5d8;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.spd-place-hint.spd-place-sample {
+  position: static;
+  margin: 6px 0;
+  transform: none;
+}
+
+.spd-place-hint i {
+  color: #ffd27a;
+  font-size: 18px;
+}
+
+.spd-place-hint small {
+  display: block;
+  color: #c9bfae;
+  font-size: 12px;
+}
+
 /* Players list: the button next to the frame rate */
 #players .spd-players-button {
   flex: 0 0 auto;

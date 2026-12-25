@@ -11,7 +11,9 @@ import {PerformanceDoctor} from "./doctor-app.mjs";
 import {guideContent, reloadContent} from "./dialogs.mjs";
 import {loadoutsHint} from "./loadouts.mjs";
 import {SlowGamePrompt} from "./prompt.mjs";
-import {KINDS, SAMPLE_OWNERS, buildSample} from "./sample-data.mjs";
+import {KINDS, SAMPLE_OWNERS, SIGHT_KINDS, buildSample, buildSight} from "./sample-data.mjs";
+import {SightWindow} from "./sight-app.mjs";
+import {hintHtml} from "./sight-preview.mjs";
 import {tipListHtml} from "./tips.mjs";
 import {closeSample, markSample, openSampleHtml, sampleActions, sampleId, sampleText} from "./samples.mjs";
 import {sideChoices, webpCandidates, webpContent} from "./webp-flow.mjs";
@@ -43,6 +45,7 @@ class SampleDoctor extends PerformanceDoctor {
 /** The texts of the data that follow the language. */
 function dataText(key) {
   if ( key === "place" ) return sampleText("place");
+  if ( key === "sightLight" ) return t("SPD.Sight.done.light");
   return t(`SPD.Sample.${key}`);
 }
 
@@ -86,6 +89,23 @@ class SampleHint extends SlowGamePrompt {
 async function openHint() {
   await closeSample(sampleId(MODULE_ID, "prompt"));
   const app = new SampleHint();
+  await app.render({force: true});
+  return app;
+}
+
+/** The window "Players see nothing" over a made-up scene. */
+class SampleSight extends SightWindow {
+  constructor(kind) {
+    super({id: sampleId(MODULE_ID, kind), actions: sampleActions(SightWindow, ["openSettings"])});
+    const data = buildSight(kind, {text: dataText});
+    this.sample = {...data, get steps() { return data.steps.map(step => t(`SPD.Sight.done.${step}`)); }};
+    markSample(this);
+  }
+}
+
+async function openSight(kind) {
+  await closeSample(sampleId(MODULE_ID, kind));
+  const app = new SampleSight(kind);
   await app.render({force: true});
   return app;
 }
@@ -149,6 +169,11 @@ export function sampleWindows() {
   dialog("webp-working", () => t("SPD.Webp.title"), () => webpSample("working"), 500);
   dialog("tips", () => t("SPD.Sample.entry.tips"), () => tipListHtml(MODULE_ID), 520);
   entries.push({id: "prompt", group: t("SPD.Sample.group.dialogs"), label: label("prompt"), open: openHint});
+  for ( const id of SIGHT_KINDS ) entries.push({id, group: t("SPD.Sample.group.sight"), label: label(id), open: () => openSight(id)});
+  entries.push({id: "sight-place", group: t("SPD.Sample.group.sight"), label: label("sight-place"),
+    open: () => openSampleHtml({moduleId: MODULE_ID, id: "sight-place", title: t("SPD.Sight.title"), width: 480,
+      body: () => ["one", "many"].map(key => `<div class="spd-place-hint spd-place-sample">`
+        + `${hintHtml(t(`SPD.Sight.place.${key}`, {name: "Ari", count: 3}))}</div>`).join("")})});
   for ( const id of GUIDES ) {
     entries.push({id: `guide-${id}`, group: t("SPD.Sample.group.guides"), label: t(`SPD.Guide.${id}.title`),
       open: () => openSampleHtml({moduleId: MODULE_ID, id: `guide-${id}`, title: t(`SPD.Guide.${id}.title`),

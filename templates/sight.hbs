@@ -1,0 +1,44 @@
+<div class="spd-sight-body">
+  <p class="spd-sight-intro">{{#if done}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{/if}}<span>{{intro}}</span></p>
+
+  {{#if rows}}
+  <ul class="spd-sight-rows">
+    {{#each rows}}
+    <li data-user="{{id}}" data-state="{{css}}">
+      <i class="spd-sight-icon {{icon}}" aria-hidden="true"></i>
+      <span class="spd-sight-who"><strong><span class="spd-sight-dot" style="background:{{color}}"></span>{{name}}</strong><small>{{text}}</small></span>
+      {{#if choices}}
+      <select name="spd-character" data-user="{{id}}" aria-label="{{localize "SPD.Sight.pick"}}">
+        {{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+      </select>
+      {{/if}}
+      {{#if button}}<button type="button" class="{{#if button.primary}}spd-primary{{/if}}" data-action="row" data-step="{{button.step}}"><i class="{{button.icon}}" aria-hidden="true"></i>{{button.label}}</button>{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if seeing}}<p class="spd-hint">{{seeing}}</p>{{/if}}
+
+  {{#if light}}
+  <label class="spd-sight-light"><input type="checkbox" name="spd-light" {{#if light.checked}}checked{{/if}}><span>{{localize "SPD.Sight.light"}}</span></label>
+  {{/if}}
+  {{#if place}}
+  <button type="button" class="{{#if place.primary}}spd-primary{{/if}}" data-action="place"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>{{place.label}}</button>
+  {{/if}}
+  {{#if lightNow}}
+  <button type="button" class="spd-primary" data-action="light"><i class="fa-solid fa-sun" aria-hidden="true"></i>{{localize "SPD.Action.sightLight"}}</button>
+  {{/if}}
+  {{#if show}}
+  <div class="spd-sight-show">
+    <button type="button" class="{{#if show.primary}}spd-primary{{/if}}" data-action="show"><i class="fa-solid fa-map" aria-hidden="true"></i>{{localize "SPD.Sight.show"}}</button>
+    <p class="spd-hint">{{show.hint}}</p>
+  </div>
+  {{/if}}
+
+  {{#if footer}}
+  <footer>
+    {{#if undo}}<button type="button" data-action="undo"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{undo}}</button>{{/if}}
+    {{#if intended}}<button type="button" data-action="intended" data-tooltip="{{localize "SPD.Sight.intendedHint"}}"><i class="fa-solid fa-bell-slash" aria-hidden="true"></i>{{localize "SPD.Sight.intended"}}</button>{{/if}}
+  </footer>
+  {{/if}}
+</div>

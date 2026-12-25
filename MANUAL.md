@@ -56,6 +56,32 @@ Below the table: findings for the whole table (all players download slowly, whic
 
 Alerts (setting): the GM is told when a player still loads a scene after the time set (20 seconds by default), how long a slow load took, when images could not be loaded, and once per player when a player has a serious problem with the computer or the line (no hardware acceleration, a very slow game, a very slow connection).
 
+### When players see nothing
+
+A new scene in Foundry has token vision on and global light off. Until a token with vision stands on it, players see only black, and the GM does not notice. The doctor checks this whenever the GM activates a scene, brings a single player to one, or a player joins later.
+
+When a player still sees nothing after ten seconds, the window *What players see* opens for one GM: the one who activated the scene, otherwise the active GM. It lists every player concerned with the reason and offers only what helps against it.
+
+| Reason | What helps |
+| --- | --- |
+| No token on the map | *Place tokens*: click on the map, the tokens of these players land next to each other around that point. Right click or Esc cancels, Shift leaves the grid. The doctor takes the assigned character, otherwise the one the player owns. With several the GM chooses |
+| The vision of the token is off | *Turn vision on* |
+| The token is hidden | *Reveal* |
+| No permission for the token | *Open permissions* opens Foundry's window, the doctor never changes permissions itself |
+| The player looks at another level than the token (Foundry 14) | *Bring there* |
+| The player has no character | *Assign* opens the user configuration |
+
+* **Light the map** is ticked when the scene has no light and the characters cannot see in the dark. It switches the global light on, and raises its limit when the scene is darker than that. Where the game system sets this limit itself (Pathfinder 2e with rules based vision), the darkness level of the scene goes down to it instead. On a scene that is meant to be dark (darkness 0.5 and more) the box is there but not ticked.
+* **Show the whole map** turns token vision off. Every room can then be seen, and the window says how many tokens of NPCs show up with it. On a scene without walls and lights, such as a world map, this is the main button.
+* **Undo** takes back what the doctor changed, step by step. What you changed in the meantime stays.
+* **It is meant to be like this** keeps the doctor quiet about this scene. *Tell me again* in the tab *Scene* takes it back.
+
+The players' own clients report back whether they see something. When everyone does, the window says so and closes after a few seconds. Closed by hand, it stays closed until the scene is activated again. The players read that the GM knows about it.
+
+**Only dark, not black:** a token stands on the map, but there is no light around it, so the player sees only the own token. That may be part of the game. The GM gets one short notification, and the button *Light the map* waits in the tab *Scene*. A blind character is never reported.
+
+**Good to know:** global light alone does not help while a player has no token with vision, and neither does switching the fog of war off. That is why the window offers light only together with the tokens or once they stand there, and never the fog.
+
 ### Scene check and WebP copies
 
 Pick any scene. Besides the numbers players see, the GM gets the list of files with size, pixels and use, the loading time at 6, 16, 50 and 100 Mbit/s and for the slowest connected player, and the loads of this scene.
@@ -88,12 +114,13 @@ The gear in the title bar of the doctor opens these settings.
 | Module language | you | Follow Foundry, German or English |
 | Look | you | Warm paper colors (Signature) or the dark colors of Foundry |
 | Offer help when the game is slow | you | The small window when the frame rate stays very low |
-| Share my numbers with the GM | you | Sends frame rate, delay, speed, graphics chip and load times to the GMs |
+| Share my numbers with the GM | you | Sends frame rate, delay, speed, graphics chip, load times and whether you see the map to the GMs |
 | Note which module registers what | you | Needed for the module measurement, see below. Needs a reload |
 | Show tips (Did you know?) | you (this browser) | The line “Did you know?” at the top of the doctor, see [Tips](#tips) |
 | Alerts for the GM | world | Notifications about slow loads, missing images and serious problems |
 | Slow scene load after | world | Seconds (10 to 120, default 20) |
 | Warn about heavy scenes | world | When the GM activates a scene or adds a very large image |
+| Tell me when players see nothing | world | The window *What players see* and the notification about players in the dark |
 | Open the Performance Doctor | | Menu button |
 | Self test | GM | Checks socket, attribution, meter, browser reports, texts and upload right |
 | Save debug file | GM | One file about all of Sephral’s modules for bug reports, see [Debug file](#debug-file) |
@@ -109,8 +136,8 @@ The module can take part in a small usage report shared by all of Sephral’s mo
 With the GM’s consent only the active GM’s browser counts, and it sends at most one report a day. The counts are kept in a hidden world setting, so all browsers and computers of the GM count together, and turning the statistics off deletes them. A copy of a world gets its own world ID. The question lists everything the report contains, from the Foundry version to a random world ID. For the Performance Doctor it holds:
 
 * on how many of the last 30 days the module was used
-* how often the module measurement, the startup measurement, the graphics test, the assistant and the world size check run, fixes are applied or undone, WebP copies of maps are made and modules are switched off for a test with Module Loadouts
-* the settings *Look*, *Offer help when the game is slow* and *Alerts for the GM* (only the chosen option)
+* how often the module measurement, the startup measurement, the graphics test, the assistant and the world size check run, fixes are applied or undone, a black map is fixed for players, WebP copies of maps are made and modules are switched off for a test with Module Loadouts
+* the settings *Look*, *Offer help when the game is slow*, *Alerts for the GM* and *Tell me when players see nothing* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.
@@ -145,6 +172,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 
 * Client settings in each browser: the settings the module changed (for undo), the assistant's state across a reload, the snooze of the hint and the last startup measurement.
 * Scene flag `optimized`: the copies a scene uses with their originals.
+* Scene flag `sightOk`: the GM said that players are meant to see nothing here.
 * A hidden world setting: the running test without modules and the loadout that switches back.
 * Smaller copies: `worlds/<world>/sephrals-performance-doctor/` (The Forge: `sephrals-performance-doctor/<world>/` in the Assets Library).
 
@@ -161,6 +189,8 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 | `runExperiments()` | Graphics test |
 | `runSpeedTest()` | Connection test |
 | `checkScene(scene)`, `diagnoseScene(summary)` | Scene check and its findings for the GM |
+| `sight(scene)` | What the players on a scene see: a row per player with the reason (GM) |
+| `openSight(scene)` | Opens *What players see* for a scene (GM) |
 | `checkWorld()` | World check (GM) |
 | `applySettings(values)`, `applyPreset(id)`, `undoChanges()` | Foundry's graphics settings with undo |
 | `tableRows()`, `recentLoads(sceneId)` | What the GM knows about the players |

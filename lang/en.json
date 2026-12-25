@@ -13,12 +13,14 @@
       "gm": "Gamemaster",
       "sceneSquare": "Market square",
       "sceneCaves": "Caves of echoes",
+      "sceneInn": "The Owl Inn",
       "group": {
         "window": "Doctor window",
         "assistant": "Assistant",
         "player": "Player view",
         "dialogs": "Questions and hints",
-        "guides": "Guides"
+        "guides": "Guides",
+        "sight": "Players see nothing"
       },
       "entry": {
         "overview-cpu": "Overview: the processor is too slow",
@@ -58,7 +60,12 @@
         "webp-one": "Question: make one image smaller",
         "webp-working": "Question: converting to WebP",
         "prompt": "Hint: the game is slow",
-        "tips": "Tips: Did you know?"
+        "tips": "Tips: Did you know?",
+        "sight-mixed": "Players see nothing: different reasons",
+        "sight-picture": "Players see nothing: picture without walls",
+        "sight-dark": "Players see nothing: it is dark",
+        "sight-done": "Players see nothing: fixed",
+        "sight-place": "Players see nothing: placing tokens"
       }
     },
     "LANGUAGE": {
@@ -70,11 +77,12 @@
       "uiLanguage": {"name": "Module language", "hint": "The language of the Performance Doctor on this computer."},
       "theme": {"name": "Look", "hint": "Warm paper colors or the dark colors of Foundry, for you.", "signature": "Signature", "foundry": "Foundry"},
       "autoPrompt": {"name": "Offer help when the game is slow", "hint": "When your frame rate stays very low for about a minute, a small window offers help. Once per session at most."},
-      "shareWithGM": {"name": "Share my numbers with the GM", "hint": "Sends your frame rate, delay, download speed, graphics chip and scene load times to the GMs, so they can help. Nothing goes to other players."},
+      "shareWithGM": {"name": "Share my numbers with the GM", "hint": "Sends your frame rate, delay, download speed, graphics chip and scene load times to the GMs, and whether you see the map, so they can help. Nothing goes to other players."},
       "attribution": {"name": "Note which module registers what", "hint": "Needed for the module measurement: the doctor notes which package registers each hook and ticker callback. Costs no noticeable time. Needs a reload."},
       "gmAlerts": {"name": "Alerts for the GM", "hint": "Notifications when a player waits long for a scene, cannot load images or has a serious problem."},
       "slowLoadSeconds": {"name": "Slow scene load after", "hint": "Seconds after which a player's scene load counts as slow."},
-      "sceneWarnings": {"name": "Warn about heavy scenes", "hint": "When you activate a scene or add a very large image, the doctor checks the size and warns you."}
+      "sceneWarnings": {"name": "Warn about heavy scenes", "hint": "When you activate a scene or add a very large image, the doctor checks the size and warns you."},
+      "sightWarnings": {"name": "Tell me when players see nothing", "hint": "When the map is black for players because a token or its vision is missing, the doctor tells you after ten seconds and offers to fix it."}
     },
     "Menu": {
       "open": {"name": "Performance Doctor", "label": "Open the Performance Doctor", "hint": "Find out why the game is slow and fix it."}
@@ -192,7 +200,11 @@
       "optimize": "Make smaller",
       "webp": "To WebP",
       "webpScene": "Convert scene to WebP",
-      "openDocument": "Open", "settings": "Settings"
+      "openDocument": "Open", "settings": "Settings",
+      "sightOpen": "Make the map visible",
+      "sightLight": "Light the map",
+      "sightUndo": "Undo",
+      "sightUnmute": "Tell me again"
     },
     "Finding": {
       "softwareRenderer": {"title": "Your browser draws without the graphics card", "text": "Foundry runs on \"{gpu}\", a software stand-in: the processor has to draw every frame itself. That alone brings the game down to a few frames per second, even on a strong computer. Switch on hardware acceleration in your browser and restart it."},
@@ -255,7 +267,12 @@
       "manyModules": {"title": "{count} modules are active", "text": "Each module loads scripts and can take time. Switch off what this world does not use."},
       "allSlowDownloads": {"title": "All {count} players download slowly", "text": "When everyone is slow, the bottleneck is often the server's upload, for example when Foundry runs at home. Smaller images help, or hosting with a fast line."},
       "allHighLatency": {"title": "All {count} players have a slow connection to the server", "text": "When everyone is delayed, the server or its line is likely busy or far away."},
-      "playerProblem": {"title": "{name}: {issue}", "text": "Ask the player to open the Performance Doctor (button next to the name). It explains the fix step by step."}
+      "playerProblem": {"title": "{name}: {issue}", "text": "Ask the player to open the Performance Doctor (button next to the name). It explains the fix step by step."},
+      "sightNone": {"title": "This map is black for players: {names}", "text": "Token vision is on for the scene, but they have no token here that sees anything. Global light alone does not change that."},
+      "sightPartly": {"title": "See only what lights with vision show: {names}", "text": "Lights on this scene show the area around them even without a token. The rest of the map stays black."},
+      "sightDark": {"title": "See only their own token: {names}", "text": "There is no light near their tokens, and they see nothing in the dark."},
+      "sightMuted": {"title": "Black maps are not reported here", "text": "You said it is meant to be like this on this scene."},
+      "sightUndo": {"title": "Last change by the doctor: {what}"}
     },
     "Short": {
       "softwareRenderer": "No hardware acceleration",
@@ -623,6 +640,64 @@
       "never": "Don't ask again",
       "off": "The doctor will not ask again. You can switch it on in the module settings."
     },
+    "Sight": {
+      "title": "What players see",
+      "intro": {
+        "black": "The map \"{scene}\" is black for these players right now:",
+        "dark": "On the map \"{scene}\" these players stand in the dark:",
+        "checking": "The doctor checks whether everyone sees the map \"{scene}\".",
+        "fine": "All players see the map \"{scene}\".",
+        "nobody": "No player is on the map \"{scene}\" right now."
+      },
+      "seeing": "Already see the map: {names}",
+      "cause": {
+        "noToken": "No token on the map",
+        "noTokenExplored": "Token is gone, sees only what was explored",
+        "noRight": "No permission for their token",
+        "sightOff": "The vision of the token is off",
+        "hidden": "The token is hidden",
+        "otherLevel": "Looks at another level",
+        "dark": "No light, sees only their own token",
+        "noCharacter": "Has no character",
+        "blind": "The token is blind",
+        "checking": "Checking",
+        "fine": "Sees the map",
+        "fineLikely": "Should see the map now"
+      },
+      "step": {
+        "rights": "Open permissions",
+        "sight": "Turn vision on",
+        "reveal": "Reveal",
+        "level": "Bring there",
+        "assign": "Assign"
+      },
+      "pick": "Character of this player",
+      "light": "Light the map, there is no light here",
+      "placeOne": "Place token",
+      "placeMany": "Place tokens",
+      "show": "Show the whole map",
+      "showHint": "Turns token vision off: every room can be seen.",
+      "showHintNpcs": "Turns token vision off: every room can be seen, also tokens of NPCs that are not hidden ({count}).",
+      "undo": "Undo: {what}",
+      "done": {
+        "place": "tokens placed",
+        "sight": "vision turned on",
+        "reveal": "token revealed",
+        "light": "map lit",
+        "show": "whole map shown"
+      },
+      "intended": "It is meant to be like this",
+      "intendedHint": "The doctor stays quiet about this scene. You can take it back in the tab Scene.",
+      "muted": "The doctor stays quiet about this scene. You can take it back in the Performance Doctor, tab Scene.",
+      "failed": "That did not work: {error}",
+      "place": {
+        "one": "Place {name} on the map",
+        "many": "Place {count} tokens on the map",
+        "keys": "Click to place, right click or Esc to cancel, Shift to leave the grid"
+      },
+      "known": "{name} knows that you cannot see the map right now.",
+      "darkNotice": "The map \"{scene}\" is dark. These players see only their own token: {names}. You can light it in the Performance Doctor, tab Scene."
+    },
     "SELFTEST": {
       "Title": "Performance Doctor self test",
       "Run": "Run self test",
@@ -631,6 +706,7 @@
       "Attribution": "Only {share} % of the hook callbacks have a known owner. Is the module loaded as a library and the attribution switched on?",
       "NoSystemHooks": "No hook callback of {system} has been seen. The system may have loaded before the module.",
       "Meter": "The meter is not on the canvas.",
+      "Sight": "Foundry's visibility test is missing. Whether players see the map can then only be read from the scene.",
       "Resources": "The browser does not report downloads.",
       "NoLongFrames": "This browser does not report long frames (Chrome and Edge do).",
       "Gpu": "The graphics chip could not be read.",

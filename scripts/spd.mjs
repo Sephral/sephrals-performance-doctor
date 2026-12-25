@@ -23,6 +23,8 @@ import {sampleWindows} from "./sample-windows.mjs";
 import {registerSceneWatch} from "./scene-watch.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {changeLanguage, registerSettings} from "./settings.mjs";
+import {openSightWindow} from "./sight-app.mjs";
+import {describeSight, lookAgain, sightState, startSightReports, startSightWatch} from "./sight-watch.mjs";
 import {clientFindings, snapshot} from "./state.mjs";
 import * as table from "./table.mjs";
 import {registerTips} from "./tips.mjs";
@@ -103,13 +105,14 @@ Hooks.once("init", () => {
   ]);
   registerSettings({
     language: value => changeLanguage(value, refreshDoctor),
-    redraw: refreshDoctor
+    redraw: refreshDoctor,
+    sight: lookAgain
   }, {open: OpenDoctorMenu, selfTest: SelfTestMenu});
-  registerDebug();
+  registerDebug({sight: describeSight});
   registerUsage(MODULE_ID, {
     features: ["moduleProfile", "startupProfile", "graphicsTest", "wizardRun", "fixApply", "fixUndo", "webpCopy",
-      "worldCheck", "loadoutTest"],
-    settings: ["theme", "autoPrompt", "gmAlerts"]
+      "worldCheck", "loadoutTest", "sightFix"],
+    settings: ["theme", "autoPrompt", "gmAlerts", "sightWarnings"]
   });
   game.keybindings.register(MODULE_ID, "open", {
     name: "SPD.Keybinding.open",
@@ -156,6 +159,8 @@ Hooks.once("ready", async () => {
   table.startReporting();
   table.startCollecting();
   registerSceneWatch();
+  startSightReports();
+  startSightWatch();
   watchForSlowGame();
   onMessage("open", (message, sender) => {
     if ( !sender.isGM ) return;
@@ -293,6 +298,9 @@ function api() {
     /** Check a scene; its findings for the GM. */
     checkScene,
     diagnoseScene: summary => diagnoseScene(summary, {players: table.playerCapabilities()}),
+    /** What the players who look at a scene see of it, and the window that helps when they see nothing (GM). */
+    sight: (scene=canvas.scene) => (game.user.isGM && scene) ? sightState(scene) : null,
+    openSight: (scene=canvas.scene) => openSightWindow(scene),
     /** Check the world (GM). */
     checkWorld,
     /** Change Foundry's graphics settings of this user, with undo. */

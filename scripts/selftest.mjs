@@ -13,7 +13,7 @@ export const FINDING_IDS = ["softwareRenderer", "noWebGL2", "oldBrowser", "noCan
   "slowCpu", "slowGpu", "hidpi", "modeHigh", "modeMedium", "lightAnimation", "visionAnimation", "integratedGpu", "battery",
   "fps30", "largeCanvas", "tryChromium", "blocked", "memoryFull", "textureMemory", "latencyHigh", "connectionDrops",
   "slowLine", "saveData", "sceneHeavy", "sceneTooLargeForGpu", "sceneDownload", "sceneDownloadPlayer",
-  "imageTooLargeForPlayers", "imageHeavy",
+  "imageTooLargeForPlayers", "imageHeavy", "sightNone", "sightPartly", "sightDark", "sightMuted", "sightUndo",
   "videoHeavy", "imageLarge", "sceneWebp", "sceneGpuMemory", "sceneEmbedded", "crowd.walls", "crowd.lights",
   "crowd.animatedLights", "crowd.tokens", "crowd.visionTokens", "crowd.tiles", "crowd.videos", "crowd.drawings",
   "crowd.sounds", "moduleHeavy", "moduleSpike", "worldLarge", "chatLarge", "documentLarge", "documentImages",
@@ -39,6 +39,8 @@ function checkAll() {
   const systemHooks = entries.filter(e => ownerOf(e.fn) === `system:${game.system.id}`).length;
   if ( !systemHooks ) notes.push(t("SPD.SELFTEST.NoSystemHooks", {system: game.system.title}));
   check(!globalThis.canvas?.ready || isAttached(), "SPD.SELFTEST.Meter");
+  check(!globalThis.canvas?.ready || ((typeof canvas.visibility?.testVisibility === "function") && !!canvas.effects?.visionSources),
+    "SPD.SELFTEST.Sight");
   check(!!globalThis.PerformanceObserver?.supportedEntryTypes?.includes("resource"), "SPD.SELFTEST.Resources");
   if ( !PerformanceObserver.supportedEntryTypes?.includes("long-animation-frame") ) notes.push(t("SPD.SELFTEST.NoLongFrames"));
   check(!!readGpu().renderer, "SPD.SELFTEST.Gpu");

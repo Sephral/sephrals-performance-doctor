@@ -10,6 +10,7 @@ import {finding, suggestedSettings, diagnoseClient} from "./rules.mjs";
 import {summarizeScene} from "./scene-check.mjs";
 import {diagnoseWorld} from "./world-check.mjs";
 import {sampleCast} from "./samples.mjs";
+import {diagnoseSight} from "./sight-rules.mjs";
 
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
@@ -35,6 +36,9 @@ export const KINDS = [
   "world", "world-checking",
   "player-overview", "player-scene", "player-modules"
 ];
+
+/** The samples of the window "Players see nothing". */
+export const SIGHT_KINDS = ["sight-mixed", "sight-picture", "sight-dark", "sight-done"];
 
 /* -------------------------------------------- */
 /*  Pieces                                      */
@@ -241,6 +245,54 @@ function allFindings() {
   ];
 }
 
+/**
+ * What the window "Players see nothing" shows: made-up facts of a scene, judged by the real rules.
+ * @param {string} kind   One of SIGHT_KINDS
+ * @param {{text?: (key: string) => string}} [options]
+ * @returns {{state: object, name: string, steps: string[], fresh: boolean}}   steps: kinds, the window words them
+ */
+export function buildSight(kind, {text = key => key} = {}) {
+  const party = sampleCast().filter(m => m.side === "party");
+  const token = (m, extra = {}) => ({id: `t-${m.id}`, name: m.name, actorId: m.id, sight: true, range: 0, hidden: false, glow: 0,
+    blind: false, ...extra});
+  const sees = {vision: true, sources: 1, blind: false, line: 24, seen: 24, explored: false};
+  const player = (m, i, extra = {}) => ({id: `sample-${m.id}`, name: m.player, color: COLORS[i], observed: [`t-${m.id}`],
+    characters: [{id: m.id, name: m.name, dark: true}], report: null, ...extra});
+  const [ari, mira, tovin, sela] = party;
+  const facts = {vision: true, darkness: 0, global: {enabled: false, min: 0, max: 0.75}, lights: 0, visionLights: 0, walls: 80,
+    strangers: 3, tokens: [], players: []};
+  const out = {name: text("place"), steps: [], fresh: false};
+  switch ( kind ) {
+    case "sight-mixed":
+      facts.tokens = [token(mira, {sight: false}), token(tovin, {hidden: true}), token(sela)];
+      facts.players = [player(ari, 0, {characters: [{id: "ari", name: ari.name, dark: true}, {id: "wolf", name: "Kato", dark: false}]}),
+        player(mira, 1), player(tovin, 2), player(sela, 3, {observed: []}),
+        {id: "sample-kim", name: "Kim", color: COLORS[4] ?? "#8a6fb0", observed: [], characters: [], report: null}];
+      break;
+    case "sight-picture":
+      Object.assign(facts, {walls: 0, strangers: 0});
+      out.name = text("sceneInn");
+      facts.players = [player(ari, 0), player(mira, 1)];
+      break;
+    case "sight-dark":
+      facts.darkness = 0.9;
+      facts.tokens = [token(ari), token(mira, {glow: 40}), token(tovin)];
+      facts.players = [player(ari, 0, {report: {...sees, seen: 0}}), player(tovin, 2, {report: {...sees, seen: 0}}),
+        player(mira, 1, {report: sees})];
+      out.steps = ["place"];
+      break;
+    case "sight-done":
+      facts.global.enabled = true;
+      facts.tokens = [token(ari), token(mira), token(tovin)];
+      facts.players = [player(ari, 0, {report: sees}), player(mira, 1), player(tovin, 2, {report: sees})];
+      out.steps = ["sight", "place"];
+      out.fresh = true;
+      break;
+    default: throw new Error(`Unknown sample ${kind}`);
+  }
+  return {...out, state: {facts, ...diagnoseSight(facts)}};
+}
+
 /* -------------------------------------------- */
 /*  The samples                                 */
 /* -------------------------------------------- */
@@ -329,6 +381,10 @@ export function buildSample(kind, {now = Date.now(), text = key => key} = {}) {
           {name: "Sam", maxTexture: 16384, bytesPerSecond: 1.2e6}
         ];
         base.copies = [{to: "worlds/demo/maps/mill-roof.webp"}];
+        base.sight = [
+          finding("sightNone", "scene", 3, {names: "Lena, Tom"}, [{kind: "sight", step: "open"}]),
+          finding("sightDark", "scene", 2, {names: "Sam"}, [{kind: "sight", step: "light"}])
+        ];
         base.loads = [
           loadOf("Lena", "u1", place, now, {ms: 6200, bytes: 112 * MB, speed: 8.4e6}),
           loadOf("Tom", "u2", place, now, {ms: 41800, bytes: 112 * MB, speed: 2.7e6}),
@@ -340,7 +396,13 @@ export function buildSample(kind, {now = Date.now(), text = key => key} = {}) {
       else {
         const name = text("sceneCaves");
         base.scenes = [{id: "caves", name, navName: name, active: false}];
-        if ( kind === "scene-alone" ) base.summaries = {caves: SCENES.caves(now, text)};
+        if ( kind === "scene-alone" ) {
+          base.summaries = {caves: SCENES.caves(now, text)};
+          base.sight = [
+            finding("sightMuted", "scene", 1, {}, [{kind: "sight", step: "unmute"}]),
+            finding("sightUndo", "scene", 1, {what: text("sightLight")}, [{kind: "sight", step: "undo"}])
+          ];
+        }
         base.sceneState = kind === "scene-failed" ? "failed" : "checking";
         out.sceneId = "caves";
       }

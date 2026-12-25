@@ -12,6 +12,12 @@
     {{/unless}}
   </div>
 
+  {{#if sight}}
+  <div class="spd-findings">
+    {{#each sight}}{{> "modules/sephrals-performance-doctor/templates/finding.hbs"}}{{/each}}
+  </div>
+  {{/if}}
+
   {{#if noScene}}<p class="spd-hint">{{localize "SPD.Scene.none"}}</p>{{/if}}
   {{#if failed}}<p class="spd-hint">{{localize "SPD.Scene.failed"}}</p>{{/if}}
   {{#if checking}}<p class="spd-busy"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> {{localize "SPD.Scene.checking"}}</p>{{/if}}
