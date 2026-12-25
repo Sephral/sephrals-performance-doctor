@@ -7,6 +7,7 @@ import {MODULE_ID, TESTED_VERSIONS, readStorage, setting, t} from "./config.mjs"
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {openDoctor, doctorApp, refreshDoctor, PerformanceDoctor} from "./doctor-app.mjs";
 import {readEnvironment, watchBattery} from "./environment.mjs";
 import {runExperiments} from "./experiments.mjs";
@@ -95,6 +96,7 @@ function showOnTab(tab, selector) {
 Hooks.once("init", () => {
   markPhase("init");
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{control: TOOL, category: "tech", order: 20}]});
   // "Did you know?" tips at the top of the Doctor window, for features that are easy to miss
   registerTips(MODULE_ID, [
     {key: "startupProfile", text: "SPD.Tips.startup", show: showOnTab("modules", "[data-task='startup']")},
