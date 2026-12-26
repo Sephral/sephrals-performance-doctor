@@ -4,6 +4,8 @@
  * namespace) in Foundry's translations, so every localize call and tooltip follows it.
  */
 
+import {MODULE_ID} from "./config.mjs";
+
 /** The languages the module ships. */
 export const UI_LANGUAGES = ["en", "de"];
 
@@ -66,12 +68,21 @@ async function loadFile(lang) {
   return files.get(lang);
 }
 
+/** Foundry keeps the label of a number setting once it was shown: drop it, so it is written in the new language. */
+function forgetLabels() {
+  const {DataField} = foundry.data?.fields ?? {};
+  for ( const {namespace, type} of game.settings?.settings?.values() ?? [] ) {
+    if ( DataField && (namespace === MODULE_ID) && (type instanceof DataField) ) type.label = type.hint = "";
+  }
+}
+
 /**
  * Apply the module language to Foundry's translations.
  * @param {string} choice   Value of the uiLanguage setting
  * @returns {Promise<void>}
  */
 export async function applyModuleLanguage(choice) {
+  forgetLabels();
   const translations = game.i18n.translations;
   foundryStrings ??= foundry.utils.deepClone(translations.SPD ?? {});
   const lang = forcedLanguage(choice);
